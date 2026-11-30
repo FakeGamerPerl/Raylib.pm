@@ -1,0 +1,12 @@
+use v5.40;
+use blib;
+use Raylib qw[:types :math :shapes :colors];
+my $a   = { x => 3, y =>  4 };
+my $b   = { x => 1, y => -2 };
+my $sum = Vector2Add( $a, $b );
+my $len = Vector2Length($a);
+my $hsv = ColorFromHSV( 120, 1, 1 );
+say sprintf 'Vector2Add: (%.1f, %.1f)',             $sum->{x}, $sum->{y};
+say sprintf 'Vector2Length: %.1f',                  $len;
+say sprintf 'ColorFromHSV(120,1,1): rgb(%d,%d,%d)', @{$hsv}{qw[r g b]};
+say sprintf 'RAYWHITE alpha: %d',                   RAYWHITE()->{a};

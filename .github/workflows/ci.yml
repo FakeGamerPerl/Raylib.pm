@@ -1,0 +1,240 @@
+---
+jobs:
+  dragonflybsd:
+    name: DragonFly BSD
+    secrets: inherit
+    uses: sanko/workflow-testing/.github/workflows/run-vm.yml@main
+    with:
+      matrix: |
+        [
+          {"platform_name":"dragonflybsd","os":"dragonflybsd","arch":"x86_64","toolchain":"gcc","perl_version":"5.40.5","prepare":"pkg update && pkg upgrade -y && pkg install -y perl5 gcc curl gmake git cmake ninja unzip pkgconf"}
+        ]
+      os_version: 6.4.0
+      task: |
+        perl -V
+        #~ Bootstrap cpanm via a file download, never `curl | perl`: some remote
+        #~ sh's run under pipefail, and curl's EPIPE (23) after a clean pipe
+        #~ install aborts the whole run even though it succeeded. cpanm lands in
+        #~ the active perl's sitebin/scriptdir, which is not on PATH everywhere
+        #~ (Solaris/OmniOS site bin), so re-export those dirs first.
+        curl -fsSL https://cpanmin.us -o /tmp/cpanmin.pl
+        perl /tmp/cpanmin.pl App::cpanminus
+        rm -f /tmp/cpanmin.pl
+        export PATH="$(dirname "$(perl -e 'print $^X')"):$(perl -MConfig -e 'print "$Config{sitebin}:$Config{scriptdir}:"' 2>/dev/null):$PATH"
+        #~ Alien::Xmake probes `cc` first, then gcc/clang: point /usr/bin/cc at
+        #~ the real gcc when there is no /usr/bin/cc.
+        gcc_path=$(command -v gcc 2>/dev/null || true)
+        if [ -n "$gcc_path" ] && [ ! -e /usr/bin/cc ]; then ln -sf "$gcc_path" /usr/bin/cc 2>/dev/null || true; fi
+        echo "cc=$(command -v cc || true) gcc=$(command -v gcc || true) make=$(command -v make || true) gmake=$(command -v gmake || true)"
+        echo 'int main(){return 0;}' | cc -xc - -o /dev/null - 2>/dev/null && echo 'cc compile OK' || echo 'cc compile FAILED'
+        command -v cpanm
+        export XMAKE_ROOT=y
+        cpanm --notest IO::Socket::SSL
+        cpanm -v --with-recommends .
+  freebsd:
+    name: FreeBSD
+    secrets: inherit
+    uses: sanko/workflow-testing/.github/workflows/run-vm.yml@main
+    with:
+      matrix: |
+        [
+          {"platform_name":"freebsd","os":"freebsd","arch":"x86_64","toolchain":"gcc","prepare":"pkg install -y perl5 lang/gcc pkgconf curl gmake git cmake ninja unzip"},
+          {"platform_name":"freebsd","os":"freebsd","arch":"x86_64","toolchain":"clang","prepare":"pkg install -y perl5 llvm pkgconf curl gmake git cmake ninja unzip"}
+        ]
+      os_version: 15.0
+      task: |
+        perl -V
+        #~ Bootstrap cpanm via a file download, never `curl | perl`: some remote
+        #~ sh's run under pipefail, and curl's EPIPE (23) after a clean pipe
+        #~ install aborts the whole run even though it succeeded. cpanm lands in
+        #~ the active perl's sitebin/scriptdir, which is not on PATH everywhere
+        #~ (Solaris/OmniOS site bin), so re-export those dirs first.
+        curl -fsSL https://cpanmin.us -o /tmp/cpanmin.pl
+        perl /tmp/cpanmin.pl App::cpanminus
+        rm -f /tmp/cpanmin.pl
+        export PATH="$(dirname "$(perl -e 'print $^X')"):$(perl -MConfig -e 'print "$Config{sitebin}:$Config{scriptdir}:"' 2>/dev/null):$PATH"
+        #~ Alien::Xmake probes `cc` first, then gcc/clang: point /usr/bin/cc at
+        #~ the real gcc when there is no /usr/bin/cc.
+        gcc_path=$(command -v gcc 2>/dev/null || true)
+        if [ -n "$gcc_path" ] && [ ! -e /usr/bin/cc ]; then ln -sf "$gcc_path" /usr/bin/cc 2>/dev/null || true; fi
+        echo "cc=$(command -v cc || true) gcc=$(command -v gcc || true) make=$(command -v make || true) gmake=$(command -v gmake || true)"
+        echo 'int main(){return 0;}' | cc -xc - -o /dev/null - 2>/dev/null && echo 'cc compile OK' || echo 'cc compile FAILED'
+        command -v cpanm
+        export XMAKE_ROOT=y
+        cpanm --notest IO::Socket::SSL
+        cpanm -v --with-recommends .
+  linux:
+    name: Linux
+    secrets: inherit
+    uses: sanko/workflow-testing/.github/workflows/run-direct.yml@main
+    with:
+      matrix: |
+        [
+          {"platform_name":"ubuntu","os":"ubuntu-latest","arch":"x86_64","toolchain":"gcc","perl_version":"5.40.5"},
+          {"platform_name":"ubuntu","os":"ubuntu-latest","arch":"x86_64","toolchain":"gcc","perl_version":"5.42.3","configure":"-Duselongdouble","variant":"longdoubles"},
+          {"platform_name":"ubuntu-arm","os":"ubuntu-24.04-arm","arch":"aarch64","toolchain":"gcc","perl_version":"5.40.5"},
+          {"platform_name":"ubuntu","os":"ubuntu-latest","arch":"x86_64","toolchain":"clang","perl_version":"5.40.5"},
+          {"platform_name":"ubuntu-arm","os":"ubuntu-24.04-arm","arch":"aarch64","toolchain":"clang","perl_version":"5.40.5"}
+        ]
+      task: |
+        perl -V
+        #~ PhysicsFS is a small CMake package. cmake/ninja/pkgconf are enough for
+        #~ xrepo to build it; it needs no X11, Wayland, audio, font, or codec
+        #~ development headers. curl is already on the runner but is listed for
+        #~ the cpanm bootstrap below.
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends cmake ninja-build pkgconf curl
+        #~ Install cpanm via its canonical self-bootstrap (installs the real
+        #~ `cpanm` binary into the active perl's bin dir). `command -v cpanm`
+        #~ is a hard fail point that catches any no-op.
+        curl -L https://cpanmin.us | perl - App::cpanminus
+        command -v cpanm
+        cpanm -v --with-recommends .
+  macos:
+    name: macOS
+    secrets: inherit
+    uses: sanko/workflow-testing/.github/workflows/run-direct.yml@main
+    with:
+      matrix: |
+        [
+          {"platform_name":"macos","os":"macos-15","arch":"aarch64","toolchain":"gcc","perl_version":"5.42.3"},
+          {"platform_name":"macos-intel","os":"macos-15-intel","arch":"x86_64","toolchain":"gcc","perl_version":"5.42.3"},
+          {"platform_name":"macos","os":"macos-15","arch":"aarch64","toolchain":"clang","perl_version":"5.42.3"},
+          {"platform_name":"macos-intel","os":"macos-15-intel","arch":"x86_64","toolchain":"clang","perl_version":"5.42.3"}
+        ]
+      task: |
+        perl -V
+        #~ Alien::Xmake needs IO::Socket::SSL at configure time. The runner's
+        #~ default Homebrew `openssl` formula is OpenSSL 4.x, which the CPAN
+        #~ Net::SSLeay release cannot compile against. Pin the 3.x headers and
+        #~ libraries before cpanm resolves that dependency chain.
+        brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
+        export OPENSSL_PREFIX="$(brew --prefix openssl@3)"
+        echo "OPENSSL_PREFIX=$OPENSSL_PREFIX"
+        #~ Install cpanm via its canonical self-bootstrap (installs the real
+        #~ `cpanm` binary into the active perl's bin dir). `command -v cpanm`
+        #~ is a hard fail point that catches any no-op.
+        curl -L https://cpanmin.us | perl - App::cpanminus
+        command -v cpanm
+        cpanm -v --with-recommends .
+  netbsd:
+    name: NetBSD
+    secrets: inherit
+    uses: sanko/workflow-testing/.github/workflows/run-vm.yml@main
+    with:
+      matrix: |
+        [
+          {"platform_name":"netbsd","os":"netbsd","arch":"x86_64","toolchain":"gcc","prepare":"export PATH=/usr/pkg/bin:/usr/pkg/sbin:$PATH; set -e; export PKG_PATH=https://ftp.netbsd.org/pub/pkgsrc/packages/NetBSD/x86_64/10.0/All; /usr/sbin/pkg_add -U perl gmake git-base cmake ninja-build unzip pkgconf m4 curl"}
+        ]
+      os_version: 10.1
+      task: |
+        #~ Perl comes from pkgsrc, not from the base system, so put /usr/pkg/bin
+        #~ in front before anything looks for perl. The image's login PATH
+        #~ already carries that directory; this only makes the dependency
+        #~ explicit for anything that re-execs a bare `perl`.
+        export PATH="/usr/pkg/bin:/usr/pkg/sbin:$PATH"
+        perl -V
+        #~ Bootstrap cpanm via a file download, never `curl | perl`: some remote
+        #~ sh's run under pipefail, and curl's EPIPE (23) after a clean pipe
+        #~ install aborts the whole run even though it succeeded. cpanm lands in
+        #~ the active perl's sitebin/scriptdir, which is not on PATH everywhere
+        #~ (Solaris/OmniOS site bin), so re-export those dirs first.
+        curl -fsSL https://cpanmin.us -o /tmp/cpanmin.pl
+        perl /tmp/cpanmin.pl App::cpanminus
+        rm -f /tmp/cpanmin.pl
+        export PATH="$(dirname "$(perl -e 'print $^X')"):$(perl -MConfig -e 'print "$Config{sitebin}:$Config{scriptdir}:"' 2>/dev/null):$PATH"
+        #~ Alien::Xmake probes `cc` first, then gcc/clang: point /usr/bin/cc at
+        #~ the real gcc when there is no /usr/bin/cc.
+        gcc_path=$(command -v gcc 2>/dev/null || true)
+        if [ -n "$gcc_path" ] && [ ! -e /usr/bin/cc ]; then ln -sf "$gcc_path" /usr/bin/cc 2>/dev/null || true; fi
+        echo "cc=$(command -v cc || true) gcc=$(command -v gcc || true) make=$(command -v make || true) gmake=$(command -v gmake || true)"
+        echo 'int main(){return 0;}' | cc -xc - -o /dev/null - 2>/dev/null && echo 'cc compile OK' || echo 'cc compile FAILED'
+        command -v cpanm
+        export XMAKE_ROOT=y
+        cpanm --notest IO::Socket::SSL
+        cpanm -v --with-recommends .
+  results:
+    if: always()
+    name: Summary
+    needs:
+      - dragonflybsd
+      - freebsd
+      - linux
+      - macos
+      - netbsd
+      - windows
+      - windows-nocc
+    uses: sanko/workflow-testing/.github/workflows/results-summary.yml@main
+  windows:
+    name: Windows
+    secrets: inherit
+    uses: sanko/workflow-testing/.github/workflows/run-direct.yml@main
+    with:
+      matrix: |
+        [
+          {"platform_name":"windows","os":"windows-latest","arch":"x86_64","toolchain":"gcc","prepare":"choco install strawberryperl"},
+          {"platform_name":"windows","os":"windows-latest","arch":"x86_64","toolchain":"clang","prepare":"choco install llvm strawberryperl"},
+          {"platform_name":"windows-arm","os":"windows-11-arm","arch":"aarch64","toolchain":"gcc","variant":"x64","prepare":"choco install make -y; curl -sL -o /c/strawberry.zip https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54051_64bit/strawberry-perl-5.40.5.1-64bit-portable.zip && rm -rf /c/Strawberry; powershell -NoProfile -Command Expand-Archive -Path C:/strawberry.zip -DestinationPath C:/Strawberry -Force -ErrorAction Stop; rm -f /c/strawberry.zip && ln -sf /c/Strawberry/c/bin/gcc.exe /c/Strawberry/c/bin/cc.exe"}
+        ]
+      task: |
+        export PATH="/c/Strawberry/perl/site/bin:/c/Strawberry/perl/bin:/c/Strawberry/c/bin:$PATH"
+        perl -e 'print qq(perl=\$^X :: \$^O\n)'
+        curl -L https://cpanmin.us | perl - App::cpanminus
+        command -v cpanm
+        #~ ExtUtils::Install installs every file 0444 and on Windows that
+        #~ flag survives xmake's template copy. Mirror the built-in templates
+        #~ into xmake's writable global dir before the build; Alien::Xrepo
+        #~ v1.0.4+ does this itself, but the mirror also covers any direct
+        #~ xmake call made without it.
+        XGL=$(/c/Strawberry/perl/lib/auto/share/dist/Alien-Xmake/xmake.exe lua -c "import('core.base.global'); print('XREPO_GLOBALDIR=' .. global.directory())" 2>/dev/null | sed -n 's/^XREPO_GLOBALDIR=//p' | tr -d '\r') || true
+        if [ -n "$XGL" ]; then
+          mkdir -p "$XGL/templates"
+          cp -r /c/Strawberry/perl/lib/auto/share/dist/Alien-Xmake/templates/* "$XGL/templates/" 2>/dev/null || true
+          chmod -R u+w "$XGL/templates" || true
+        fi
+        cpanm -v --with-recommends .
+  windows-nocc:
+    name: 'Windows (prebuilt, Perl only)'
+    secrets: inherit
+    uses: sanko/workflow-testing/.github/workflows/run-direct.yml@main
+    with:
+      matrix: |
+        [
+          {"platform_name":"windows","os":"windows-latest","arch":"x86_64","toolchain":"gcc","prepare":"choco install strawberryperl"}
+        ]
+      task: |
+        export PATH="/c/Strawberry/perl/site/bin:/c/Strawberry/perl/bin:/c/Strawberry/c/bin:$PATH"
+        perl -e 'print qq(perl=\$^X :: \$^O\n)'
+        curl -L https://cpanmin.us | perl - App::cpanminus
+        command -v cpanm
+        #~ ExtUtils::Install ships every installed file 0444 and on Windows that
+        #~ flag survives xmake's template copy, so mirror the built-in templates
+        #~ into xmake's writable global dir before the build (same reason as the
+        #~ `windows` job: Alien::Xrepo v1.0.4+ does this itself, and the mirror
+        #~ also covers any xmake call made without it).
+        XGL=$(/c/Strawberry/perl/lib/auto/share/dist/Alien-Xmake/xmake.exe lua -c "import('core.base.global'); print('XREPO_GLOBALDIR=' .. global.directory())" 2>/dev/null | sed -n 's/^XREPO_GLOBALDIR=//p' | tr -d '\r') || true
+        if [ -n "$XGL" ]; then
+          mkdir -p "$XGL/templates"
+          cp -r /c/Strawberry/perl/lib/auto/share/dist/Alien-Xmake/templates/* "$XGL/templates/" 2>/dev/null || true
+          chmod -R u+w "$XGL/templates" || true
+        fi
+        cpanm -v --with-recommends .
+        #~ The physfs package must resolve. Print what won so a silent
+        #~ regression is visible in the log, and fail if it is missing.
+        perl -MAlien::PhysFS -e '
+          my $info = Alien::PhysFS->new->package_info;
+          die "MISSING physfs\n" unless $info;
+          printf "physfs v%s %s %s\n", $info->version // q(?), $info->kind // q(?), $info->installdir // q(?);
+        '
+name: CI
+on:
+  pull_request: ~
+  push:
+    branches:
+      - main
+      - dev
+      - dev-repair
+  workflow_dispatch: ~
+permissions:
+  actions: read
+  contents: read
