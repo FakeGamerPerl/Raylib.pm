@@ -51,14 +51,14 @@
             "Alien::Raylib6" : "v0.0.1"
          }
       },
-      "configure": {
-      "requires": {
-        "Dist::Build": "0.028",
-        "Dist::Build::Xeno": "0",
-        "Xeno": "0",
-        "perl": "v5.40"
-      }
-    },
+      "configure" : {
+         "requires" : {
+            "Dist::Build" : "0.028",
+            "Dist::Build::Xeno" : "0",
+            "Xeno" : "0",
+            "perl" : "v5.40.0"
+         }
+      },
       "develop" : {
          "recommends" : {
             "App::mii" : "v1.0.0",
@@ -88,11 +88,10 @@
             "Acme::Parataxis" : "0"
          },
          "requires" : {
-            "Affix" : "v1.4.3",
-             "Affix": "0",
-        "Xeno": "0",
+            "Affix" : "0",
             "Carp" : "0",
             "Data::Dump" : "0",
+            "Xeno" : "0",
             "perl" : "v5.40.0"
          }
       },
@@ -140,10 +139,15 @@
       ".github/**",
       "eg/dev.pl"
    ],
+   "x_plugins" : [
+      "GitHubActions"
+   ],
    "x_serialization_backend" : "JSON::PP version 4.16",
-   "x_static_install" : 0,"x_plugins": ["GitHubActions"],
-  "x_xeno": {
-    "schema_version": 1,
-    "requires": ["raylib[+shared]"]
-  }
+   "x_static_install" : 0,
+   "x_xeno" : {
+      "requires" : [
+         "raylib[+shared]"
+      ],
+      "schema_version" : 1
+   }
 }

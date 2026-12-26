@@ -70,17 +70,16 @@ until ( WindowShouldClose() ) {
             $selectedControl = undef if IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
         }
     }
-    if      ( IsKeyPressed(KEY_ONE) )   { $splineTypeActive = 0; }
-    elsif   ( IsKeyPressed(KEY_TWO) )   { $splineTypeActive = 1; }
-    elsif   ( IsKeyPressed(KEY_THREE) ) { $splineTypeActive = 2; }
-    elsif   ( IsKeyPressed(KEY_FOUR) )  { $splineTypeActive = 3; }
-    if ( IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_TWO) || IsKeyPressed(KEY_THREE) ) {
+    if    ( IsKeyPressed(KEY_ONE) )   { $splineTypeActive = 0; }
+    elsif ( IsKeyPressed(KEY_TWO) )   { $splineTypeActive = 1; }
+    elsif ( IsKeyPressed(KEY_THREE) ) { $splineTypeActive = 2; }
+    elsif ( IsKeyPressed(KEY_FOUR) )  { $splineTypeActive = 3; }
+    if    ( IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_TWO) || IsKeyPressed(KEY_THREE) ) {
         $selectedControl = undef;
     }
     BeginDrawing();
     ClearBackground( RAYWHITE() );
     my $thick = $splineThickness + 0.0;
-
     if ( $splineTypeActive == 0 ) {
         for my $i ( 0 .. $pointCount - 2 ) {
             DrawSplineSegmentLinear( $points[$i], $points[ $i + 1 ], $thick, RED() );
@@ -122,21 +121,22 @@ until ( WindowShouldClose() ) {
             DrawText( sprintf( '[%.0f, %.0f]', $points[$i]{x}, $points[$i]{y} ), int( $points[$i]{x} ), int( $points[$i]{y} ) + 10, 10, BLACK() );
         }
     }
-
     if ( $splineTypeEditMode || $selectedPoint != -1 || defined $selectedControl ) { GuiLock(); }
     GuiLabel( { x => 12, y => 62, width => 140, height => 24 }, sprintf( 'Spline thickness: %d', int($splineThickness) ) );
     GuiSliderBar( { x => 12, y => 60 + 24, width => 140, height => 16 }, undef, undef, $splineThickness, 1.0, 40.0 );
     GuiCheckBox( { x => 12, y => 110, width => 20, height => 20 }, 'Show point helpers', $splineHelpersActive );
     if ($splineTypeEditMode) { GuiUnlock(); }
     GuiLabel( { x => 12, y => 10, width => 140, height => 24 }, 'Spline type:' );
-    if ( GuiDropdownBox( { x => 12, y => 8 + 24, width => 140, height => 28 }, 'LINEAR;BSPLINE;CATMULLROM;BEZIER',
-            $splineTypeActive, $splineTypeEditMode )
+    if (
+        GuiDropdownBox(
+            { x => 12, y => 8 + 24, width => 140, height => 28 },
+            'LINEAR;BSPLINE;CATMULLROM;BEZIER',
+            $splineTypeActive, $splineTypeEditMode
         )
-    {
+    ) {
         $splineTypeEditMode = !$splineTypeEditMode;
     }
     GuiUnlock();
-
     EndDrawing();
 }
 CloseWindow();

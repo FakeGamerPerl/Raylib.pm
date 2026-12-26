@@ -27,16 +27,14 @@ until ( WindowShouldClose() ) {
     DrawRing( $center, $innerRadius, $outerRadius, $startAngle, $endAngle, int($segments), Fade( MAROON(), 0.3 ) )     if $drawRing;
     DrawRingLines( $center, $innerRadius, $outerRadius, $startAngle, $endAngle, int($segments), Fade( BLACK(), 0.4 ) ) if $drawRingLines;
     DrawCircleSectorLines( $center, $outerRadius, $startAngle, $endAngle, int($segments), Fade( BLACK(), 0.4 ) )       if $drawCircleLines;
-    GuiSliderBar( { x => 600, y => 40, width => 120, height => 20 }, 'StartAngle',  sprintf( '%.2f', $startAngle ),  $startAngle,  -450, 450 );
-    GuiSliderBar( { x => 600, y => 70, width => 120, height => 20 }, 'EndAngle',    sprintf( '%.2f', $endAngle ),    $endAngle,    -450, 450 );
-    GuiSliderBar( { x => 600, y => 140, width => 120, height => 20 }, 'InnerRadius', sprintf( '%.2f', $innerRadius ), $innerRadius, 0, 100 );
-    GuiSliderBar( { x => 600, y => 170, width => 120, height => 20 }, 'OuterRadius', sprintf( '%.2f', $outerRadius ), $outerRadius, 0, 200 );
-    GuiSliderBar( { x => 600, y => 240, width => 120, height => 20 }, 'Segments',    sprintf( '%.2f', $segments ),    $segments,    0, 100 );
-
+    GuiSliderBar( { x => 600, y => 40,  width => 120, height => 20 }, 'StartAngle',  sprintf( '%.2f', $startAngle ),  $startAngle,  -450, 450 );
+    GuiSliderBar( { x => 600, y => 70,  width => 120, height => 20 }, 'EndAngle',    sprintf( '%.2f', $endAngle ),    $endAngle,    -450, 450 );
+    GuiSliderBar( { x => 600, y => 140, width => 120, height => 20 }, 'InnerRadius', sprintf( '%.2f', $innerRadius ), $innerRadius,  0,   100 );
+    GuiSliderBar( { x => 600, y => 170, width => 120, height => 20 }, 'OuterRadius', sprintf( '%.2f', $outerRadius ), $outerRadius,  0,   200 );
+    GuiSliderBar( { x => 600, y => 240, width => 120, height => 20 }, 'Segments',    sprintf( '%.2f', $segments ),    $segments,     0,   100 );
     GuiCheckBox( { x => 600, y => 320, width => 20, height => 20 }, 'Draw Ring',        $drawRing );
     GuiCheckBox( { x => 600, y => 350, width => 20, height => 20 }, 'Draw RingLines',   $drawRingLines );
     GuiCheckBox( { x => 600, y => 380, width => 20, height => 20 }, 'Draw CircleLines', $drawCircleLines );
-
     my $minSegments = int( ( $endAngle - $startAngle ) / 90 + 0.9999 );
     $minSegments = 0 if $minSegments < 0;
     DrawText( sprintf( 'MODE: %s', ( $segments >= $minSegments ) ? 'MANUAL' : 'AUTO' ),

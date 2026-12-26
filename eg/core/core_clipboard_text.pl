@@ -36,41 +36,35 @@ until ( WindowShouldClose() ) {
         $clipboardText = GetClipboardText() // '';
         $inputBuffer   = $clipboardText if defined $clipboardText;
     }
-    if ($btnClearPressed) { $inputBuffer = ''; }
+    if ($btnClearPressed)  { $inputBuffer = ''; }
     if ($btnRandomPressed) { $inputBuffer = $sampleTexts[ GetRandomValue( 0, $#sampleTexts ) ]; }
-
-    if ( IsKeyDown(KEY_LEFT_CONTROL()) || IsKeyDown(KEY_RIGHT_CONTROL()) ) {
-        if ( IsKeyPressed(KEY_X()) ) {
+    if ( IsKeyDown( KEY_LEFT_CONTROL() ) || IsKeyDown( KEY_RIGHT_CONTROL() ) ) {
+        if ( IsKeyPressed( KEY_X() ) ) {
             SetClipboardText($inputBuffer);
             $inputBuffer   = '';
             $clipboardText = GetClipboardText() // '';
         }
-        if ( IsKeyPressed(KEY_C()) ) {
+        if ( IsKeyPressed( KEY_C() ) ) {
             SetClipboardText($inputBuffer);
             $clipboardText = GetClipboardText() // '';
         }
-        if ( IsKeyPressed(KEY_V()) ) {
+        if ( IsKeyPressed( KEY_V() ) ) {
             $clipboardText = GetClipboardText() // '';
             $inputBuffer   = $clipboardText if defined $clipboardText;
         }
     }
-
     BeginDrawing();
     ClearBackground( RAYWHITE() );
-
     GuiLabel( { x => 50, y => 20, width => 700, height => 36 }, 'Use the BUTTONS or KEY SHORTCUTS:' );
     DrawText( '[CTRL+X] - CUT | [CTRL+C] COPY | [CTRL+V] | PASTE', 50, 60, 20, MAROON() );
-
     if ( GuiTextBox( { x => 50, y => 120, width => 652, height => 40 }, $inputBuffer, 256, $textBoxEditMode ) ) {
         $textBoxEditMode = !$textBoxEditMode;
     }
     $btnRandomPressed = GuiButton( { x => 50 + 652 + 8, y => 120, width => 40, height => 40 }, '#77#' );
-
-    $btnCutPressed    = GuiButton( { x => 50,           y => 180, width => 158, height => 40 }, '#17#CUT' );
-    $btnCopyPressed   = GuiButton( { x => 50 + 165,     y => 180, width => 158, height => 40 }, '#16#COPY' );
+    $btnCutPressed    = GuiButton( { x => 50, y => 180, width => 158, height => 40 }, '#17#CUT' );
+    $btnCopyPressed   = GuiButton( { x => 50 + 165, y => 180, width => 158, height => 40 }, '#16#COPY' );
     $btnPastePressed  = GuiButton( { x => 50 + 165 * 2, y => 180, width => 158, height => 40 }, '#18#PASTE' );
     $btnClearPressed  = GuiButton( { x => 50 + 165 * 3, y => 180, width => 158, height => 40 }, '#143#CLEAR' );
-
     GuiSetState( STATE_DISABLED() );
     GuiLabel( { x => 50, y => 260, width => 700, height => 40 }, 'Clipboard current text data:' );
     GuiSetStyle( TEXTBOX(), TEXT_READONLY(), 1 );
@@ -78,7 +72,6 @@ until ( WindowShouldClose() ) {
     GuiSetStyle( TEXTBOX(), TEXT_READONLY(), 0 );
     GuiLabel( { x => 50, y => 360, width => 700, height => 40 }, 'Try copying text from other applications and pasting here!' );
     GuiSetState( STATE_NORMAL() );
-
     EndDrawing();
 }
 CloseWindow();

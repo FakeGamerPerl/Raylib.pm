@@ -24,11 +24,10 @@ until ( WindowShouldClose() ) {
     DrawRectangle( 500, 0, GetScreenWidth() - 500, GetScreenHeight(), Fade( LIGHTGRAY(), 0.3 ) );
     DrawCircleSector( $center, $outerRadius, $startAngle, $endAngle, int($segments), Fade( MAROON(), 0.3 ) );
     DrawCircleSectorLines( $center, $outerRadius, $startAngle, $endAngle, int($segments), Fade( MAROON(), 0.6 ) );
-    GuiSliderBar( { x => 600, y => 40, width => 120, height => 20 }, 'StartAngle', sprintf( '%.2f', $startAngle ),  $startAngle,  0, 720 );
-    GuiSliderBar( { x => 600, y => 70, width => 120, height => 20 }, 'EndAngle',   sprintf( '%.2f', $endAngle ),    $endAngle,    0, 720 );
-    GuiSliderBar( { x => 600, y => 140, width => 120, height => 20 }, 'Radius',    sprintf( '%.2f', $outerRadius ), $outerRadius, 0, 200 );
-    GuiSliderBar( { x => 600, y => 170, width => 120, height => 20 }, 'Segments',  sprintf( '%.2f', $segments ),    $segments,    0, 100 );
-
+    GuiSliderBar( { x => 600, y => 40,  width => 120, height => 20 }, 'StartAngle', sprintf( '%.2f', $startAngle ),  $startAngle,  0, 720 );
+    GuiSliderBar( { x => 600, y => 70,  width => 120, height => 20 }, 'EndAngle',   sprintf( '%.2f', $endAngle ),    $endAngle,    0, 720 );
+    GuiSliderBar( { x => 600, y => 140, width => 120, height => 20 }, 'Radius',     sprintf( '%.2f', $outerRadius ), $outerRadius, 0, 200 );
+    GuiSliderBar( { x => 600, y => 170, width => 120, height => 20 }, 'Segments',   sprintf( '%.2f', $segments ),    $segments,    0, 100 );
     $minSegments = int( ceilf( ( $endAngle - $startAngle ) / 90 ) );
     my $mode_text = ( $segments >= $minSegments ) ? 'MODE: MANUAL' : 'MODE: AUTO';
     DrawText( $mode_text, 600, 200, 10, ( $segments >= $minSegments ) ? MAROON() : DARKGRAY() );

@@ -25,7 +25,6 @@ until ( WindowShouldClose() ) {
     my $initialEnd = { x => $start->{x} + $length * sin(0.0), y => $start->{y} - $length * cos(0.0) };
     push @branches, { start => $start, end => $initialEnd, angle => 0.0, length => $length };
     my $i = 0;
-
     while ( $i < @branches ) {
         my $branch = $branches[$i];
         if ( $branch->{length} >= 2 ) {
@@ -61,11 +60,11 @@ until ( WindowShouldClose() ) {
     }
     DrawLine( 580, 0, 580, GetScreenHeight(), { r => 218, g => 218, b => 218, a => 255 } );
     DrawRectangle( 580, 0, GetScreenWidth(), GetScreenHeight(), { r => 232, g => 232, b => 232, a => 255 } );
-    GuiSliderBar( { x => 640, y => 40, width => 120, height => 20 }, 'Angle',  sprintf( '%.0f', $angle ),       $angle,       0, 180 );
-    GuiSliderBar( { x => 640, y => 70, width => 120, height => 20 }, 'Length', sprintf( '%.0f', $length ),      $length,      12.0, 240.0 );
-    GuiSliderBar( { x => 640, y => 100, width => 120, height => 20 }, 'Decay',  sprintf( '%.2f', $branchDecay ), $branchDecay, 0.1, 0.78 );
-    GuiSliderBar( { x => 640, y => 130, width => 120, height => 20 }, 'Depth',  sprintf( '%.0f', $treeDepth ),   $treeDepth,   1.0, 10.0 );
-    GuiSliderBar( { x => 640, y => 160, width => 120, height => 20 }, 'Thick',  sprintf( '%.0f', $thick ),       $thick,       1, 8 );
+    GuiSliderBar( { x => 640, y => 40,  width => 120, height => 20 }, 'Angle',  sprintf( '%.0f', $angle ),       $angle,       0,    180 );
+    GuiSliderBar( { x => 640, y => 70,  width => 120, height => 20 }, 'Length', sprintf( '%.0f', $length ),      $length,      12.0, 240.0 );
+    GuiSliderBar( { x => 640, y => 100, width => 120, height => 20 }, 'Decay',  sprintf( '%.2f', $branchDecay ), $branchDecay, 0.1,  0.78 );
+    GuiSliderBar( { x => 640, y => 130, width => 120, height => 20 }, 'Depth',  sprintf( '%.0f', $treeDepth ),   $treeDepth,   1.0,  10.0 );
+    GuiSliderBar( { x => 640, y => 160, width => 120, height => 20 }, 'Thick',  sprintf( '%.0f', $thick ),       $thick,       1,    8 );
     GuiCheckBox( { x => 640, y => 190, width => 20, height => 20 }, 'Bezier', $bezier );
     DrawFPS( 10, 10 );
     EndDrawing();

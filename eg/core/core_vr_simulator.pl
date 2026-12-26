@@ -66,7 +66,6 @@ _set_shader_floats( $distortion, 'scale',             $config->{scale},         
 _set_shader_floats( $distortion, 'scaleIn',           $config->{scaleIn},              SHADER_UNIFORM_VEC2() );
 _set_shader_floats( $distortion, 'deviceWarpParam',   $device->{lensDistortionValues}, SHADER_UNIFORM_VEC4() );
 _set_shader_floats( $distortion, 'chromaAbParam',     $device->{chromaAbCorrection},   SHADER_UNIFORM_VEC4() );
-
 my $target    = LoadRenderTexture( $device->{hResolution}, $device->{vResolution} );
 my $sourceRec = { x => 0, y => 0, width => $target->{texture}{width}, height => -$target->{texture}{height} };
 my $destRec   = { x => 0, y => 0, width => GetScreenWidth(), height => GetScreenHeight() };

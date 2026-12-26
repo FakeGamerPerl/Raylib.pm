@@ -35,8 +35,8 @@ my $nextButtonClicked  = 0;
 my $resetButtonRec     = { x => $screenWidth - 55.0, y => 5.0, width => 50, height => 25 };
 my $backButtonRec      = { x => $screenWidth - 55.0, y => $screenHeight - 30.0, width => 25, height => 25 };
 my $nextButtonRec      = { x => $screenWidth - 30.0, y => $screenHeight - 30.0, width => 25, height => 25 };
-my $mousePos     = { x => 0, y => 0 };
-my $prevMousePos = { x => 0, y => 0 };
+my $mousePos           = { x => 0, y => 0 };
+my $prevMousePos       = { x => 0, y => 0 };
 SetTargetFPS(20);
 
 until ( WindowShouldClose() ) {
@@ -44,25 +44,21 @@ until ( WindowShouldClose() ) {
     $mousePos     = GetMousePosition();
     my $lineStart = v2sub( $mousePos,     $offset );
     my $lineEnd   = v2sub( $prevMousePos, $offset );
-    if ( IsMouseButtonDown(MOUSE_BUTTON_LEFT)
-        && !CheckCollisionPointRec( $mousePos, $resetButtonRec )
-        && !CheckCollisionPointRec( $mousePos, $backButtonRec )
-        && !CheckCollisionPointRec( $mousePos, $nextButtonRec ) )
-    {
+    if ( IsMouseButtonDown(MOUSE_BUTTON_LEFT) &&
+        !CheckCollisionPointRec( $mousePos, $resetButtonRec ) &&
+        !CheckCollisionPointRec( $mousePos, $backButtonRec )  &&
+        !CheckCollisionPointRec( $mousePos, $nextButtonRec ) ) {
         for ( my $s = 0; $s < $symmetry && $totalLineCounter < MAX_DRAW_LINES - 1; $s++ ) {
-            $lineStart = v2rotate( $lineStart, $angle );
-            $lineEnd   = v2rotate( $lineEnd,   $angle );
-            $lines[ $totalLineCounter ] = { start => $lineStart, end => $lineEnd };
-            $lines[ $totalLineCounter + 1 ] = {
-                start => v2mul( $lineStart, $scaleVector ),
-                end   => v2mul( $lineEnd,   $scaleVector )
-            };
+            $lineStart                      = v2rotate( $lineStart, $angle );
+            $lineEnd                        = v2rotate( $lineEnd,   $angle );
+            $lines[$totalLineCounter]       = { start => $lineStart, end => $lineEnd };
+            $lines[ $totalLineCounter + 1 ] = { start => v2mul( $lineStart, $scaleVector ), end => v2mul( $lineEnd, $scaleVector ) };
             $totalLineCounter += 2;
             $currentLineCounter = $totalLineCounter;
         }
     }
     if ($resetButtonClicked) {
-        @lines = ();
+        @lines              = ();
         $currentLineCounter = 0;
         $totalLineCounter   = 0;
     }
@@ -82,7 +78,6 @@ until ( WindowShouldClose() ) {
         }
     }
     EndMode2D();
-
     if ( ( $currentLineCounter - 1 ) < 0 ) { GuiDisable(); }
     $backButtonClicked = GuiButton( $backButtonRec, '<' );
     GuiEnable();
@@ -90,7 +85,6 @@ until ( WindowShouldClose() ) {
     $nextButtonClicked = GuiButton( $nextButtonRec, '>' );
     GuiEnable();
     $resetButtonClicked = GuiButton( $resetButtonRec, 'Reset' );
-
     DrawText( sprintf( 'LINES: %d/%d', $currentLineCounter, MAX_DRAW_LINES ), 10, $screenHeight - 30, 20, MAROON() );
     DrawFPS( 10, 10 );
     EndDrawing();

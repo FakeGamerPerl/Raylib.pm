@@ -7,15 +7,30 @@ Raylib - Perl wrapper for raylib, the simple and easy-to-use game library
 ```perl
 use v5.40;
 use Raylib qw[:all];
-
-SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-InitWindow( 800, 450, 'Hello from Perl' );
+use constant {
+    WIDTH  => 800,
+    HEIGHT => 450,
+    RADIUS => 28,
+    BG     => { r => 24,  g => 24,  b => 36,  a => 255 },
+    BALL   => { r => 230, g => 80,  b => 120, a => 255 },
+    TEXT   => { r => 230, g => 230, b => 240, a => 255 }
+};
+InitWindow( WIDTH, HEIGHT, 'Xeno + Affix + raylib' );
 SetTargetFPS(60);
+my ( $x, $y ) = ( WIDTH / 2, HEIGHT / 2 );
+my ( $vx, $vy ) = ( 260, 190 );
 
-until (WindowShouldClose()) {
+while ( !WindowShouldClose() ) {
+    my $dt = GetFrameTime();
+    $x += $vx * $dt;
+    $y += $vy * $dt;
+    $vx = -$vx if $x - RADIUS <= 0 || $x + RADIUS >= WIDTH;
+    $vy = -$vy if $y - RADIUS <= 0 || $y + RADIUS >= HEIGHT;
     BeginDrawing();
-    ClearBackground(RAYWHITE());
-    DrawText( 'Hello, raylib!', 190, 200, 20, DARKGRAY() );
+    ClearBackground(BG);
+    DrawCircle( int($x), int($y), RADIUS, BALL );
+    DrawText( 'Press ESC or close window to quit', 20, HEIGHT - 36, 20, TEXT );
+    DrawFPS( 20, 20 );
     EndDrawing();
 }
 CloseWindow();
@@ -29,9 +44,7 @@ CloseWindow();
 C structs are mapped to Perl hash references. For example, a color is `{ r => 255, g => 0, b => 0, a => 255 }`.
 By-value struct results are copied into independent hashes, so several render textures or vectors can be stored at once
 without aliasing Affix's reusable return buffer. Pointer-backed fields (such as `Image.data`) keep their original C
-memory. Draw functions that take C arrays (`DrawLineStrip`, `DrawTriangleFan`, `DrawTriangleStrip`, the spline functions,
-`DrawTriangleStrip3D` and `DrawMeshInstanced`) accept Perl array references of struct hashes and build the contiguous C
-array for you. Enums are installed as constant subroutines. Named colors are available from `:colors`.
+memory. Enums are installed as constant subroutines. Named colors are available from `:colors`.
 
 This module aims to cover the full raylib 6.0 API. One-line function descriptions are taken from the raylib 6.0
 header/cheatsheet.
@@ -53,10 +66,6 @@ header/cheatsheet.
 - `:core`, `:shapes`, `:textures`, `:text`, `:models`, `:audio`, `:math`, `:rlgl`, `:rcamera`
 
     raylib module groups.
-
-- `:gui`
-
-    The complete raygui 5.0-dev API from the `raygui.h` shipped with raylib 6.0, backed by a bundled companion shared library.
 
 # TYPES AND CONSTANTS
 
@@ -1495,7 +1504,7 @@ Module: rshapes - Basic shapes drawing functions.
 
     Get (evaluate) spline point: Catmull-Rom
 
-- `GetSplinePointBezierQuad($p1, $c2, $p3, $t)`
+- `GetSplinePointBezierQuadratic($p1, $c2, $p3, $t)`
 
     Get (evaluate) spline point: Quadratic Bezier
 
@@ -1839,7 +1848,7 @@ Module: rtextures - Texture loading and drawing functions.
 
     Draw triangle within an image
 
-- `ImageDrawTriangleEx($dst, $v1, $v2, $v3, $c1, $c2, $c3)`
+- `ImageDrawTriangleGradient($dst, $v1, $v2, $v3, $c1, $c2, $c3)`
 
     Draw triangle with interpolated colors within an image
 
@@ -1854,10 +1863,6 @@ Module: rtextures - Texture loading and drawing functions.
 - `ImageDrawTriangleStrip($dst, $points, $pointCount, $color)`
 
     Draw a triangle strip defined by points within an image
-
-- `ImageDraw($dst, $src, $srcRec, $dstRec, $tint)`
-
-    Draw a source image within a destination image (tint applied to source)
 
 - `ImageDrawText($dst, $text, $posX, $posY, $fontSize, $color)`
 
@@ -3398,9 +3403,9 @@ Complete raymath 6.0 bindings. Vectors, matrices and quaternions are Perl hash r
 
     Get rotation quaternion for an angle and axis NOTE: Angle must be provided in radians
 
-- `QuaternionToAxisAngle($q)`
+- `QuaternionToAxisAngle($q, $outAxis, $outAngle)`
 
-    Get the rotation angle and axis for a given quaternion. Returns a hash reference with `axis` (Vector3 hash) and `angle` (scalar radians).
+    Get the rotation angle and axis for a given quaternion
 
 - `QuaternionFromEuler($pitch, $yaw, $roll)`
 
@@ -3424,9 +3429,10 @@ Complete raymath 6.0 bindings. Vectors, matrices and quaternions are Perl hash r
     Compose a transformation matrix from rotational, translational and scaling components TODO: This function is not
     following raymath conventions defined in header: NOT self-contained
 
-- `MatrixDecompose($mat)`
+- `MatrixDecompose($mat, $translation, $rotation, $scale)`
 
-    Decompose a transformation matrix into its rotational, translational and scaling components and remove shear. Returns a hash reference with `translation` (Vector3 hash), `rotation` (Quaternion hash), and `scale` (Vector3 hash). TODO: This function is not following raymath conventions defined in header: NOT self-contained
+    Decompose a transformation matrix into its rotational, translational and scaling components and remove shear TODO: This
+    function is not following raymath conventions defined in header: NOT self-contained
 
 ## `:rcamera`
 
@@ -3472,27 +3478,6 @@ changes back into it.
 ## `:rlgl`
 
 Low-level rlgl bindings and constants from raylib 6.0 `rlgl.h`.
-
-## `:gui`
-
-All 58 `Gui*` functions plus the enums, style properties, icon names, and version constants from the exact `raygui.h`
-that shipped with raylib 6.0 (`raygui v5.0-dev`). raygui is header-only and is not exported by `raylib.dll`, so this
-distribution bundles a small companion library built from that header and loads it alongside raylib.
-
-Scalar out-parameters can be passed as a scalar reference (matching C's `&value`) or as an ordinary scalar variable.
-Text buffers and color/vector/rectangle out-parameters are updated in place. C `char **` inputs are Perl array
-references. Text that would use raylib's variadic `TextFormat()` can be built with Perl `sprintf` instead.
-
-```perl
-use v5.40;
-use Raylib qw[:all];
-
-my $value = 1.0;
-GuiSliderBar( { x => 42, y => 125, width => 64, height => 16 }, 'value: ', '', \$value, 0.0, 1.0 );
-
-my $text = 'edit me';
-GuiTextBox( { x => 10, y => 10, width => 200, height => 30 }, $text, 64, 0 );
-```
 
 # SEE ALSO
 

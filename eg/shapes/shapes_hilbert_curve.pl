@@ -64,8 +64,8 @@ until ( WindowShouldClose() ) {
     $counter++ if $animate && $counter < scalar(@$path);
     GuiCheckBox( { x => 450, y => 50, width => 20, height => 20 }, 'ANIMATE GENERATION ON CHANGE', $animate );
     GuiSpinner( { x => 585, y => 100, width => 180, height => 30 }, 'HILBERT CURVE ORDER:  ', $order, 2, 8, 0 );
-    GuiSlider( { x => 524, y => 150, width => 240, height => 24 }, 'THICKNESS:  ', undef, $thick, 1.0, 10.0 );
-    GuiSlider( { x => 524, y => 190, width => 240, height => 24 }, 'TOTAL SIZE: ', undef, $size, 10.0, $screenHeight * 1.5 );
+    GuiSlider( { x => 524, y => 150, width => 240, height => 24 }, 'THICKNESS:  ', undef, $thick, 1.0,  10.0 );
+    GuiSlider( { x => 524, y => 190, width => 240, height => 24 }, 'TOTAL SIZE: ', undef, $size,  10.0, $screenHeight * 1.5 );
     EndDrawing();
 }
 CloseWindow();

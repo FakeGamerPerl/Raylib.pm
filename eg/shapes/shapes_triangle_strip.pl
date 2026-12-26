@@ -43,10 +43,7 @@ until ( WindowShouldClose() ) {
     }
     DrawLine( 580, 0, 580, GetScreenHeight(), { r => 218, g => 218, b => 218, a => 255 } );
     DrawRectangle( 580, 0, GetScreenWidth(), GetScreenHeight(), { r => 232, g => 232, b => 232, a => 255 } );
-    GuiSliderBar(
-        { x => 640, y => 40, width => 120, height => 20 },
-        'Segments', sprintf( '%.0f', $segments ), $segments, 6.0, 60.0
-    );
+    GuiSliderBar( { x => 640, y => 40, width => 120, height => 20 }, 'Segments', sprintf( '%.0f', $segments ), $segments, 6.0, 60.0 );
     GuiCheckBox( { x => 640, y => 70, width => 20, height => 20 }, 'Outline', $outline );
     DrawFPS( 10, 10 );
     EndDrawing();

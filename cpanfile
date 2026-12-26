@@ -1,25 +1,14 @@
-requires 'Affix',          'v1.4.3';
-requires 'Alien::Raylib6', 'v0.0.1';
+requires 'Affix';
 requires 'Carp';
 requires 'Data::Dump';
-requires 'File::ShareDir';
+requires 'Xeno';
 requires 'perl', 'v5.40.0';
 recommends 'Acme::Parataxis';
 on configure => sub {
-    requires 'CPAN::Meta';
-    requires 'CPAN::Requirements::Dynamic';
-    requires 'Config';
-    requires 'ExtUtils::Helpers', '0.028';
-    requires 'ExtUtils::Install';
-    requires 'ExtUtils::InstallPaths', '0.002';
-    requires 'File::Basename';
-    requires 'File::Path';
-    requires 'File::ShareDir';
-    requires 'File::Spec::Functions';
-    requires 'Getopt::Long', '2.36';
-    requires 'JSON::PP',     '2';
-    requires 'Module::Build::Tiny';
-    requires 'Path::Tiny', '0.144';
+    requires 'Dist::Build', '0.028';
+    requires 'Dist::Build::Xeno';
+    requires 'Xeno';
+    requires 'perl', 'v5.40.0';
 };
 on build => sub {
     requires 'Affix',          'v1.4.3';
