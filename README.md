@@ -38,8 +38,7 @@ CloseWindow();
 
 # DESCRIPTION
 
-`Raylib` gives Perl programs direct access to raylib 6.x through [Affix](https://metacpan.org/pod/Affix). The native shared library is supplied by
-[Alien::Raylib6](https://metacpan.org/pod/Alien%3A%3ARaylib6).
+Write games!
 
 C structs are mapped to Perl hash references. For example, a color is `{ r => 255, g => 0, b => 0, a => 255 }`.
 By-value struct results are copied into independent hashes, so several render textures or vectors can be stored at once
@@ -3481,4 +3480,4 @@ Low-level rlgl bindings and constants from raylib 6.0 `rlgl.h`.
 
 # SEE ALSO
 
-[Affix](https://metacpan.org/pod/Affix), [Alien::Raylib6](https://metacpan.org/pod/Alien%3A%3ARaylib6), [SDL3](https://metacpan.org/pod/SDL3), [https://www.raylib.com/](https://www.raylib.com/)
+[Affix](https://metacpan.org/pod/Affix), [SDL3](https://metacpan.org/pod/SDL3), [https://www.raylib.com/](https://www.raylib.com/)

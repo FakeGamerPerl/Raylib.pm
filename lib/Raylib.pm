@@ -46,8 +46,7 @@ Raylib - Perl wrapper for raylib, the simple and easy-to-use game library
 
 =head1 DESCRIPTION
 
-C<Raylib> gives Perl programs direct access to raylib 6.x through L<Affix>. The native shared library is supplied by
-L<Alien::Raylib6>.
+Write games!
 
 C structs are mapped to Perl hash references. For example, a color is C<< { r => 255, g => 0, b => 0, a => 255 } >>.
 By-value struct results are copied into independent hashes, so several render textures or vectors can be stored at once
@@ -59,7 +58,7 @@ header/cheatsheet.
 
 =head2 Export Tags
 
-=over 4
+=over
 
 =item C<:all>
 
@@ -81,12 +80,6 @@ raylib module groups.
 
 =cut
 
-    my $r = receipt( 'raylib[+shared]', abi => Xeno->perl_abi );
-    activate_env($r);
-    #
-    my $dll = $r->primary_shared_lib // ( grep {/\.(?:so(?:\.\d+)*|dylib|dll)\z/i} $r->ffi_libs )[0]
-        // die "Could not locate raylib dynamic library in " . ( $r->prefix // 'store' ) . "\n";
-    my $lib = load_library($dll) // die "Failed to load native Raylib library from '$dll'\n";
     our ( %EXPORT_TAGS, @EXPORT_OK );
 
     sub import ( $pkg, @wants ) {
@@ -138,7 +131,7 @@ raylib module groups.
             push @{ $EXPORT_TAGS{ [ caller(1) ]->[3] =~ s/^.+?_//r } }, $n;
             return;
         }
-        confess "Failed to affix $n" unless affix( $lib, $name, $args, $ret );
+        confess "Failed to affix $n" unless affix( _raylib_lib_path(), $name, $args, $ret );
         _copy_struct_results($n);
         push @{ $EXPORT_TAGS{ [ caller(1) ]->[3] =~ s/^.+?_//r } }, $n;
     }
@@ -149,7 +142,7 @@ raylib module groups.
                 my $message = shift;
                 warn $message if $ENV{RAYLIB_DEBUG} || $message !~ /Failed to locate symbol/;
             };
-            affix( $lib, $name, $args, $ret );
+            affix( _raylib_lib_path(), $name, $args, $ret );
             1;
         };
         if ($ok) {
@@ -217,15 +210,16 @@ raylib module groups.
     no warnings 'redefine';
 
     # --- VR wrappers ---
-    # Win64/x64 ABI can mis-handle large structs through Affix value signatures.
+    # Win64/x64 ABI can mishandle large structs through Affix value signatures. I'm working on it...
     sub _raylib_lib_path() {
         state $path;
         return $path if defined $path;
-        require Alien::Raylib6;
-        my @libs = Alien::Raylib6->new->dynamic_libs;
-        ($path) = grep {/\.(dll|so|dylib)$/i} @libs;
-        $path //= $libs[0];
-        return $path;
+        my $r = receipt( 'raylib[+shared]', abi => Xeno->perl_abi );
+        activate_env($r);
+        #
+        $path = $r->primary_shared_lib // ( grep {/\.(?:so(?:\.\d+)*|dylib|dll)\z/i} $r->ffi_libs )[0]
+            // die "Could not locate raylib dynamic library in " . ( $r->prefix // 'store' ) . "\n";
+        $path;
     }
 
     sub _vr_device_fields() {
@@ -245,7 +239,6 @@ raylib module groups.
     }
 
     sub LoadVrStereoConfig ($device) {
-        my $lib = _raylib_lib_path();
         my $dp  = Affix::malloc( Affix::sizeof( VrDeviceInfo() ) );
         my $dc  = Affix::cast( $dp, VrDeviceInfo() );
         my $src = Affix::is_pin($device) ? Affix::cast( $device, VrDeviceInfo() ) : $device;
@@ -254,14 +247,16 @@ raylib module groups.
         # Win64/Affix: by-value large struct returns can be unsafe. Prefer hidden-pointer forms.
         my $ret = Affix::malloc( Affix::sizeof( VrStereoConfig() ) );
         my $ok  = eval {
-            state $fn //= Affix::wrap( $lib, 'LoadVrStereoConfig', [ Affix::Pointer( [ VrStereoConfig() ] ), VrDeviceInfo() ], Affix::Void() );
+            state $fn //= Affix::wrap( _raylib_lib_path(), 'LoadVrStereoConfig', [ Affix::Pointer( [ VrStereoConfig() ] ), VrDeviceInfo() ],
+                Affix::Void() );
             $fn->( $ret, $dc );
             1;
         };
         if ( !$ok ) {
             $ok = eval {
                 state $fn
-                    //= Affix::wrap( $lib, 'LoadVrStereoConfig', [ Affix::Pointer( [ VrStereoConfig() ] ), Affix::Pointer( [ VrDeviceInfo() ] ) ],
+                    //= Affix::wrap( _raylib_lib_path(), 'LoadVrStereoConfig',
+                    [ Affix::Pointer( [ VrStereoConfig() ] ), Affix::Pointer( [ VrDeviceInfo() ] ) ],
                     Affix::Void() );
                 $fn->( $ret, $dp );
                 1;
@@ -271,7 +266,7 @@ raylib module groups.
 
             # Last resort: C API by-value return (known risky on Win64).
             my $cfg = eval {
-                state $fn //= Affix::wrap( $lib, 'LoadVrStereoConfig', [ VrDeviceInfo() ], VrStereoConfig() );
+                state $fn //= Affix::wrap( _raylib_lib_path(), 'LoadVrStereoConfig', [ VrDeviceInfo() ], VrStereoConfig() );
                 $fn->($dc);
             };
             croak "LoadVrStereoConfig failed: $@" if !defined($cfg) || $@;
@@ -295,8 +290,7 @@ raylib module groups.
     }
 
     sub BeginVrStereoMode ($config) {
-        my $lib = _raylib_lib_path();
-        state $fn //= Affix::wrap( $lib, 'BeginVrStereoMode', [ Affix::Pointer( [ VrStereoConfig() ] ) ], Affix::Void() );
+        state $fn //= Affix::wrap( _raylib_lib_path(), 'BeginVrStereoMode', [ Affix::Pointer( [ VrStereoConfig() ] ) ], Affix::Void() );
         my $ptr = Affix::is_pin($config) ? $config : do {
             my $p = Affix::malloc( Affix::sizeof( VrStereoConfig() ) );
             my $c = Affix::cast( $p, VrStereoConfig() );
@@ -382,18 +376,17 @@ raylib module groups.
     }
 
     sub LoadAutomationEventList ($fileName) {
-        my $lib = _raylib_lib_path();
 
         # Try by-value return first (matches C API); fall back to hidden-pointer.
         my $list //= eval {
-            state $fn = Affix::wrap( $lib, 'LoadAutomationEventList', [ Affix::Pointer( [ Affix::Char() ] ) ], AutomationEventList() );
+            state $fn = Affix::wrap( _raylib_lib_path(), 'LoadAutomationEventList', [ Affix::Pointer( [ Affix::Char() ] ) ], AutomationEventList() );
             $fn->( defined $fileName && length $fileName ? $fileName : undef );
         };
         if ( defined $list && !$@ ) {
             return _automation_list_to_perl($list);
         }
         state $fn_hp //= Affix::wrap(
-            $lib, 'LoadAutomationEventList',
+            _raylib_lib_path(), 'LoadAutomationEventList',
             [ Affix::Pointer( [ AutomationEventList() ] ), Affix::Pointer( [ Affix::Char() ] ) ],
             Affix::Pointer( [ AutomationEventList() ] )
         );
@@ -403,14 +396,14 @@ raylib module groups.
     }
 
     sub UnloadAutomationEventList ($list) {
-        my $lib = _raylib_lib_path();
-        my $ok  = eval {
-            state $fn //= Affix::wrap( $lib, 'UnloadAutomationEventList', [ AutomationEventList() ], Affix::Void() );
+        my $ok = eval {
+            state $fn //= Affix::wrap( _raylib_lib_path(), 'UnloadAutomationEventList', [ AutomationEventList() ], Affix::Void() );
             $fn->( _automation_list_struct($list) );
             1;
         };
         return if $ok;
-        state $fn_p //= Affix::wrap( $lib, 'UnloadAutomationEventList', [ Affix::Pointer( [ AutomationEventList() ] ) ], Affix::Void() );
+        state $fn_p
+            //= Affix::wrap( _raylib_lib_path(), 'UnloadAutomationEventList', [ Affix::Pointer( [ AutomationEventList() ] ) ], Affix::Void() );
         my $ptr = ref($list) eq 'HASH' && $list->{_ptr} ? $list->{_ptr} : $list;
         $fn_p->($ptr) if $ptr;
         return;
@@ -418,23 +411,23 @@ raylib module groups.
 
     sub ExportAutomationEventList ( $list, $fileName ) {
         _refresh_automation_event_list($list) if ref($list) eq 'HASH';
-        my $lib = _raylib_lib_path();
         my $res = eval {
             state $fn
-                //= Affix::wrap( $lib, 'ExportAutomationEventList', [ AutomationEventList(), Affix::Pointer( [ Affix::Char() ] ) ], Affix::Bool() );
+                //= Affix::wrap( _raylib_lib_path(), 'ExportAutomationEventList', [ AutomationEventList(), Affix::Pointer( [ Affix::Char() ] ) ],
+                Affix::Bool() );
             $fn->( _automation_list_struct($list), $fileName );
         };
         return $res if !$@;
         state $fn_p
-            //= Affix::wrap( $lib, 'ExportAutomationEventList', [ Affix::Pointer( [ AutomationEventList() ] ), Affix::Pointer( [ Affix::Char() ] ) ],
+            //= Affix::wrap( _raylib_lib_path(), 'ExportAutomationEventList',
+            [ Affix::Pointer( [ AutomationEventList() ] ), Affix::Pointer( [ Affix::Char() ] ) ],
             Affix::Bool() );
         my $ptr = ref($list) eq 'HASH' && $list->{_ptr} ? $list->{_ptr} : $list;
         return $fn_p->( $ptr, $fileName );
     }
 
     sub SetAutomationEventList ($list) {
-        my $lib = _raylib_lib_path();
-        state $fn //= Affix::wrap( $lib, 'SetAutomationEventList', [ Affix::Pointer( [ AutomationEventList() ] ) ], Affix::Void() );
+        state $fn //= Affix::wrap( _raylib_lib_path(), 'SetAutomationEventList', [ Affix::Pointer( [ AutomationEventList() ] ) ], Affix::Void() );
         my $ptr;
         if ( ref($list) eq 'HASH' && $list->{_ptr} ) {
             $ptr = $list->{_ptr};
@@ -458,9 +451,8 @@ raylib module groups.
     }
 
     sub PlayAutomationEvent ($event) {
-        my $lib = _raylib_lib_path();
-        my $ok  = eval {
-            state $fn //= Affix::wrap( $lib, 'PlayAutomationEvent', [ AutomationEvent() ], Affix::Void() );
+        my $ok = eval {
+            state $fn //= Affix::wrap( _raylib_lib_path(), 'PlayAutomationEvent', [ AutomationEvent() ], Affix::Void() );
             my $ptr = Affix::malloc( Affix::sizeof( AutomationEvent() ) );
             my $c   = Affix::cast( $ptr, AutomationEvent() );
             $c->{frame}  = $event->{frame}  || 0;
@@ -470,7 +462,7 @@ raylib module groups.
             1;
         };
         return if $ok;
-        state $fn_p //= Affix::wrap( $lib, 'PlayAutomationEvent', [ Affix::Pointer( [ AutomationEvent() ] ) ], Affix::Void() );
+        state $fn_p //= Affix::wrap( _raylib_lib_path(), 'PlayAutomationEvent', [ Affix::Pointer( [ AutomationEvent() ] ) ], Affix::Void() );
         my $ptr = Affix::malloc( Affix::sizeof( AutomationEvent() ) );
         my $c   = Affix::cast( $ptr, AutomationEvent() );
         $c->{frame}  = $event->{frame}  || 0;
@@ -543,7 +535,7 @@ raylib module groups.
 
 =head3 Structs and Aliases
 
-=over 4
+=over
 
 =item C<Vector2>
 
@@ -711,7 +703,7 @@ Alias for C<Camera3D>.
 
 =head3 Callbacks
 
-=over 4
+=over
 
 =item C<TraceLogCallback>
 
@@ -741,7 +733,7 @@ Audio device management functions
 
 =head3 Enums
 
-=over 4
+=over
 
 =item C<ConfigFlags>
 
@@ -1259,7 +1251,7 @@ Values: NPATCH_NINE_PATCH, NPATCH_THREE_PATCH_VERTICAL, NPATCH_THREE_PATCH_HORIZ
 
 Named raylib colors as C<Color> hash references.
 
-=over 4
+=over
 
 =item C<LIGHTGRAY>, C<GRAY>, C<DARKGRAY>, C<YELLOW>, C<GOLD>, C<ORANGE>, C<PINK>, C<RED>, C<MAROON>, C<GREEN>, C<LIME>, C<DARKGREEN>, C<SKYBLUE>, C<BLUE>, C<DARKBLUE>, C<PURPLE>, C<VIOLET>, C<DARKPURPLE>, C<BEIGE>, C<BROWN>, C<DARKBROWN>, C<WHITE>, C<BLACK>, C<BLANK>, C<MAGENTA>, C<RAYWHITE>
 
@@ -1310,7 +1302,7 @@ Each returns a fresh C<< { r, g, b, a } >> hash reference.
 
 Module: rcore - Window/graphics device, input handling, gestures, and camera system functions.
 
-=over 4
+=over
 
 =item C<InitWindow($width, $height, $title)>
 
@@ -2336,18 +2328,20 @@ Update camera movement/rotation
         _affix_and_export ChangeDirectory         => [ Pointer [Void] ], Bool;
         _affix_and_export IsPathFile              => [ Pointer [Void] ], Bool;
         _affix_and_export IsFileNameValid         => [ Pointer [Void] ], Bool;
-        affix( $lib, [ 'LoadDirectoryFiles' => '_LoadDirectoryFiles' ], [String], FilePathList() ) or confess 'Failed to affix LoadDirectoryFiles';
+        affix( _raylib_lib_path(), [ 'LoadDirectoryFiles' => '_LoadDirectoryFiles' ], [String], FilePathList() ) or
+            confess 'Failed to affix LoadDirectoryFiles';
         push @{ $EXPORT_TAGS{core} }, 'LoadDirectoryFiles';
-        affix( $lib, [ 'LoadDirectoryFilesEx' => '_LoadDirectoryFilesEx' ], [ String, String, Bool ], FilePathList() ) or
+        affix( _raylib_lib_path(), [ 'LoadDirectoryFilesEx' => '_LoadDirectoryFilesEx' ], [ String, String, Bool ], FilePathList() ) or
             confess 'Failed to affix LoadDirectoryFilesEx';
         push @{ $EXPORT_TAGS{core} }, 'LoadDirectoryFilesEx';
-        affix( $lib, [ 'UnloadDirectoryFiles' => '_UnloadDirectoryFiles' ], [ FilePathList() ], Void ) or
+        affix( _raylib_lib_path(), [ 'UnloadDirectoryFiles' => '_UnloadDirectoryFiles' ], [ FilePathList() ], Void ) or
             confess 'Failed to affix UnloadDirectoryFiles';
         push @{ $EXPORT_TAGS{core} }, 'UnloadDirectoryFiles';
         _affix_and_export IsFileDropped => [], Bool;
-        affix( $lib, [ 'LoadDroppedFiles' => '_LoadDroppedFiles' ], [], FilePathList() ) or confess 'Failed to affix LoadDroppedFiles';
+        affix( _raylib_lib_path(), [ 'LoadDroppedFiles' => '_LoadDroppedFiles' ], [], FilePathList() ) or confess 'Failed to affix LoadDroppedFiles';
         push @{ $EXPORT_TAGS{core} }, 'LoadDroppedFiles';
-        affix( $lib, [ 'UnloadDroppedFiles' => '_UnloadDroppedFiles' ], [ FilePathList() ], Void ) or confess 'Failed to affix UnloadDroppedFiles';
+        affix( _raylib_lib_path(), [ 'UnloadDroppedFiles' => '_UnloadDroppedFiles' ], [ FilePathList() ], Void ) or
+            confess 'Failed to affix UnloadDroppedFiles';
         push @{ $EXPORT_TAGS{core} }, 'UnloadDroppedFiles';
         _affix_and_export GetDirectoryFileCount   => [ Pointer [Void] ], UInt;
         _affix_and_export GetDirectoryFileCountEx => [ Pointer [Void], Pointer [Void], Bool ], UInt;
@@ -2411,9 +2405,10 @@ Update camera movement/rotation
         _affix_and_export GetGestureDragAngle           => [], Float;
         _affix_and_export GetGesturePinchVector         => [], Vector2();
         _affix_and_export GetGesturePinchAngle          => [], Float;
-        affix( $lib, [ 'UpdateCamera' => '_UpdateCamera' ], [ Pointer [ Camera3D() ], Int ], Void ) or confess 'Failed to affix UpdateCamera';
+        affix( _raylib_lib_path(), [ 'UpdateCamera' => '_UpdateCamera' ], [ Pointer [ Camera3D() ], Int ], Void ) or
+            confess 'Failed to affix UpdateCamera';
         push @{ $EXPORT_TAGS{core} }, 'UpdateCamera';
-        affix( $lib, [ 'UpdateCameraPro' => '_UpdateCameraPro' ], [ Pointer [ Camera3D() ], Vector3(), Vector3(), Float ], Void ) or
+        affix( _raylib_lib_path(), [ 'UpdateCameraPro' => '_UpdateCameraPro' ], [ Pointer [ Camera3D() ], Vector3(), Vector3(), Float ], Void ) or
             confess 'Failed to affix UpdateCameraPro';
         push @{ $EXPORT_TAGS{core} }, 'UpdateCameraPro';
     }
@@ -2422,7 +2417,7 @@ Update camera movement/rotation
 
 Module: rshapes - Basic shapes drawing functions.
 
-=over 4
+=over
 
 =item C<SetShapesTexture($texture, $source)>
 
@@ -2781,7 +2776,7 @@ Get collision rectangle for two rectangles collision
 
 Module: rtextures - Texture loading and drawing functions.
 
-=over 4
+=over
 
 =item C<LoadImage($fileName)>
 
@@ -3365,7 +3360,7 @@ Get pixel data size in bytes for certain format
 
 Module: rtext - Font loading and text drawing functions.
 
-=over 4
+=over
 
 =item C<GetFontDefault()>
 
@@ -3676,7 +3671,7 @@ Get float value from text
 
 Module: rmodels - Basic 3d shapes/models loading and drawing functions.
 
-=over 4
+=over
 
 =item C<DrawLine3D($startPos, $endPos, $color)>
 
@@ -4057,7 +4052,7 @@ Get collision info between ray and quad
 
 Module: raudio - Audio loading and playing functions.
 
-=over 4
+=over
 
 =item C<InitAudioDevice()>
 
@@ -4403,7 +4398,7 @@ Complete raymath 6.0 bindings. Vectors, matrices and quaternions are Perl hash r
 C<DEG2RAD> and C<RAD2DEG> are exported. Functions with pointer outputs (C<Vector3OrthoNormalize>,
 C<QuaternionToAxisAngle>, C<MatrixDecompose>) use ergonomic Perl wrappers.
 
-=over 4
+=over
 
 =item C<PI>, C<EPSILON>, C<DEG2RAD>, C<RAD2DEG>
 
@@ -5175,12 +5170,20 @@ function is not following raymath conventions defined in header: NOT self-contai
 
         # Pointer-output helpers: Affix binds the raw pointer signatures and
         # the Perl wrappers below copy results into ordinary hash references.
-        affix( $lib, [ 'Vector3OrthoNormalize' => '_raw_Vector3OrthoNormalize' ], [ Pointer [ Vector3() ], Pointer [ Vector3() ] ], Void ) or
+        affix(
+            _raylib_lib_path(),
+            [ 'Vector3OrthoNormalize' => '_raw_Vector3OrthoNormalize' ],
+            [ Pointer [ Vector3() ], Pointer [ Vector3() ] ], Void
+            ) or
             warn "Raylib: Vector3OrthoNormalize unavailable\n";
-        affix( $lib, [ 'QuaternionToAxisAngle' => '_raw_QuaternionToAxisAngle' ], [ Quaternion(), Pointer [ Vector3() ], Pointer [Float] ], Void ) or
+        affix(
+            _raylib_lib_path(),
+            [ 'QuaternionToAxisAngle' => '_raw_QuaternionToAxisAngle' ],
+            [ Quaternion(), Pointer [ Vector3() ], Pointer [Float] ], Void
+            ) or
             warn "Raylib: QuaternionToAxisAngle unavailable\n";
         affix(
-            $lib,
+            _raylib_lib_path(),
             [ 'MatrixDecompose' => '_raw_MatrixDecompose' ],
             [ Matrix(), Pointer [ Vector3() ], Pointer [ Quaternion() ], Pointer [ Vector3() ] ], Void
             ) or
@@ -5240,7 +5243,7 @@ function is not following raymath conventions defined in header: NOT self-contai
 rcamera 6.0 helpers from C<rcamera.h>. Functions taking a C<Camera *> accept a Perl C<Camera3D> hash reference and copy
 changes back into it.
 
-=over 4
+=over
 
 =item C<GetCameraForward($camera)>, C<GetCameraUp($camera)>, C<GetCameraRight($camera)>
 
@@ -5284,25 +5287,30 @@ Return the camera view or projection matrix.
 
     sub _rcamera() {
         state $done++ && return;
-        affix( $lib, [ 'GetCameraForward' => '_rc_GetCameraForward' ], [ Pointer [ Camera3D() ] ], Vector3() ) or
+        affix( _raylib_lib_path(), [ 'GetCameraForward' => '_rc_GetCameraForward' ], [ Pointer [ Camera3D() ] ], Vector3() ) or
             warn "Raylib: GetCameraForward unavailable\n";
-        affix( $lib, [ 'GetCameraUp'    => '_rc_GetCameraUp' ], [ Pointer [ Camera3D() ] ], Vector3() ) or warn "Raylib: GetCameraUp unavailable\n";
-        affix( $lib, [ 'GetCameraRight' => '_rc_GetCameraRight' ], [ Pointer [ Camera3D() ] ], Vector3() ) or
+        affix( _raylib_lib_path(), [ 'GetCameraUp' => '_rc_GetCameraUp' ], [ Pointer [ Camera3D() ] ], Vector3() ) or
+            warn "Raylib: GetCameraUp unavailable\n";
+        affix( _raylib_lib_path(), [ 'GetCameraRight' => '_rc_GetCameraRight' ], [ Pointer [ Camera3D() ] ], Vector3() ) or
             warn "Raylib: GetCameraRight unavailable\n";
-        affix( $lib, [ 'CameraMoveForward' => '_rc_CameraMoveForward' ], [ Pointer [ Camera3D() ], Float, Bool ], Void ) or
+        affix( _raylib_lib_path(), [ 'CameraMoveForward' => '_rc_CameraMoveForward' ], [ Pointer [ Camera3D() ], Float, Bool ], Void ) or
             warn "Raylib: CameraMoveForward unavailable\n";
-        affix( $lib, [ 'CameraMoveUp' => '_rc_CameraMoveUp' ], [ Pointer [ Camera3D() ], Float ], Void ) or warn "Raylib: CameraMoveUp unavailable\n";
-        affix( $lib, [ 'CameraMoveRight' => '_rc_CameraMoveRight' ], [ Pointer [ Camera3D() ], Float, Bool ], Void ) or
+        affix( _raylib_lib_path(), [ 'CameraMoveUp' => '_rc_CameraMoveUp' ], [ Pointer [ Camera3D() ], Float ], Void ) or
+            warn "Raylib: CameraMoveUp unavailable\n";
+        affix( _raylib_lib_path(), [ 'CameraMoveRight' => '_rc_CameraMoveRight' ], [ Pointer [ Camera3D() ], Float, Bool ], Void ) or
             warn "Raylib: CameraMoveRight unavailable\n";
-        affix( $lib, [ 'CameraMoveToTarget' => '_rc_CameraMoveToTarget' ], [ Pointer [ Camera3D() ], Float ], Void ) or
+        affix( _raylib_lib_path(), [ 'CameraMoveToTarget' => '_rc_CameraMoveToTarget' ], [ Pointer [ Camera3D() ], Float ], Void ) or
             warn "Raylib: CameraMoveToTarget unavailable\n";
-        affix( $lib, [ 'CameraYaw' => '_rc_CameraYaw' ], [ Pointer [ Camera3D() ], Float, Bool ], Void ) or warn "Raylib: CameraYaw unavailable\n";
-        affix( $lib, [ 'CameraPitch' => '_rc_CameraPitch' ], [ Pointer [ Camera3D() ], Float, Bool, Bool, Bool ], Void ) or
+        affix( _raylib_lib_path(), [ 'CameraYaw' => '_rc_CameraYaw' ], [ Pointer [ Camera3D() ], Float, Bool ], Void ) or
+            warn "Raylib: CameraYaw unavailable\n";
+        affix( _raylib_lib_path(), [ 'CameraPitch' => '_rc_CameraPitch' ], [ Pointer [ Camera3D() ], Float, Bool, Bool, Bool ], Void ) or
             warn "Raylib: CameraPitch unavailable\n";
-        affix( $lib, [ 'CameraRoll' => '_rc_CameraRoll' ], [ Pointer [ Camera3D() ], Float ], Void ) or warn "Raylib: CameraRoll unavailable\n";
-        affix( $lib, [ 'GetCameraViewMatrix' => '_rc_GetCameraViewMatrix' ], [ Pointer [ Camera3D() ] ], Matrix() ) or
+        affix( _raylib_lib_path(), [ 'CameraRoll' => '_rc_CameraRoll' ], [ Pointer [ Camera3D() ], Float ], Void ) or
+            warn "Raylib: CameraRoll unavailable\n";
+        affix( _raylib_lib_path(), [ 'GetCameraViewMatrix' => '_rc_GetCameraViewMatrix' ], [ Pointer [ Camera3D() ] ], Matrix() ) or
             warn "Raylib: GetCameraViewMatrix unavailable\n";
-        affix( $lib, [ 'GetCameraProjectionMatrix' => '_rc_GetCameraProjectionMatrix' ], [ Pointer [ Camera3D() ], Float ], Matrix() ) or
+        affix( _raylib_lib_path(), [ 'GetCameraProjectionMatrix' => '_rc_GetCameraProjectionMatrix' ], [ Pointer [ Camera3D() ], Float ], Matrix() )
+            or
             warn "Raylib: GetCameraProjectionMatrix unavailable\n";
 
         sub GetCameraForward ($camera) {
@@ -5677,9 +5685,11 @@ Low-level rlgl bindings and constants from raylib 6.0 C<rlgl.h>.
 
 =head1 SEE ALSO
 
-L<Affix>, L<Alien::Raylib6>, L<SDL3>, L<https://www.raylib.com/>
+L<Affix>, L<SDL3>, L<https://www.raylib.com/>
 
 =cut
 
+    # TODO:
+    sub _gui { }
 }
 1;

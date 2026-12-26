@@ -48,7 +48,7 @@
       "build" : {
          "requires" : {
             "Affix" : "v1.4.3",
-            "Alien::Raylib6" : "v0.0.1"
+            "Xeno" : "v0.0.1"
          }
       },
       "configure" : {

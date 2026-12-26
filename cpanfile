@@ -11,8 +11,8 @@ on configure => sub {
     requires 'perl', 'v5.40.0';
 };
 on build => sub {
-    requires 'Affix',          'v1.4.3';
-    requires 'Alien::Raylib6', 'v0.0.1';
+    requires 'Affix', 'v1.4.3';
+    requires 'Xeno',  'v0.0.1';
 };
 on test => sub {
     requires 'IPC::Cmd';
