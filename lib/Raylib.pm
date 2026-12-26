@@ -1,7 +1,7 @@
 package Raylib v0.0.1 {
     use v5.40;
     use base 'Exporter';
-    use Affix qw[:all];
+    use Affix  qw[:all];
     use Xeno   qw[receipt activate_env];
     use Carp   qw[croak confess];
     use Config qw[%Config];
@@ -72,7 +72,6 @@ raylib module groups.
     my $dll = $r->primary_shared_lib // ( grep {/\.(?:so(?:\.\d+)*|dylib|dll)\z/i} $r->ffi_libs )[0]
         // die "Could not locate raylib dynamic library in " . ( $r->prefix // 'store' ) . "\n";
     my $lib = load_library($dll) // die "Failed to load native Raylib library from '$dll'\n";
-
     our ( %EXPORT_TAGS, @EXPORT_OK );
 
     sub import ( $pkg, @wants ) {
@@ -96,14 +95,15 @@ raylib module groups.
     # pointer objects (Image.data, Wave.data, ...) alone: those must stay
     # backed by their original C memory.
     sub _plain_copy ( $value, $root = 1 ) {
+
         # Nested pointer-backed aggregates from Affix are live views onto C
         # memory (Model.meshes, Model.materials, Font.glyphs, ...). Their magic
         # is what lets push_struct() recover the original address. Copying the
         # aggregate shell would turn them into plain Perl hashes and cause the
         # C side to receive a copy instead of the original pointer.
-        return $value if !$root && Affix::is_pin($value);
+        return $value                                                        if !$root && Affix::is_pin($value);
         return { map { $_ => _plain_copy( $value->{$_}, 0 ) } keys %$value } if ref($value) eq 'HASH';
-        return [ map { _plain_copy( $_, 0 ) } @$value ]                       if ref($value) eq 'ARRAY';
+        return [ map { _plain_copy( $_, 0 ) } @$value ]                      if ref($value) eq 'ARRAY';
         return $value;
     }
 
@@ -2633,7 +2633,7 @@ Get (evaluate) spline point: B-Spline
 
 Get (evaluate) spline point: Catmull-Rom
 
-=item C<GetSplinePointBezierQuad($p1, $c2, $p3, $t)>
+=item C<GetSplinePointBezierQuadratic($p1, $c2, $p3, $t)>
 
 Get (evaluate) spline point: Quadratic Bezier
 
@@ -2747,7 +2747,7 @@ Get collision rectangle for two rectangles collision
         _affix_and_export GetSplinePointLinear             => [ Vector2(), Vector2(), Float ], Vector2();
         _affix_and_export GetSplinePointBasis              => [ Vector2(), Vector2(), Vector2(), Vector2(), Float ], Vector2();
         _affix_and_export GetSplinePointCatmullRom         => [ Vector2(), Vector2(), Vector2(), Vector2(), Float ], Vector2();
-        _affix_and_export GetSplinePointBezierQuad         => [ Vector2(), Vector2(), Vector2(), Float ], Vector2();
+        _affix_and_export GetSplinePointBezierQuadratic    => [ Vector2(), Vector2(), Vector2(), Float ], Vector2();
         _affix_and_export GetSplinePointBezierCubic        => [ Vector2(), Vector2(), Vector2(), Vector2(), Float ], Vector2();
         _affix_and_export CheckCollisionRecs               => [ Rectangle(), Rectangle() ], Bool;
         _affix_and_export CheckCollisionCircles            => [ Vector2(), Float, Vector2(), Float ], Bool;
