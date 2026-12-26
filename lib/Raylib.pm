@@ -83,11 +83,20 @@ raylib module groups.
     our ( %EXPORT_TAGS, @EXPORT_OK );
 
     sub import ( $pkg, @wants ) {
-        {
-            no strict 'refs';
-            (s[^:][_]r)->() for @wants;
+        if ( grep { !/\A:/ } @wants ) {
+            _all();
         }
-        @EXPORT_OK = sort map {@$_} values %EXPORT_TAGS;
+        else {
+            _types();
+            no strict 'refs';
+            for my $tag (@wants) {
+                my $init = $tag =~ s{\A:}{_}r;
+                next      if $init eq '_types';
+                $init->() if exists &{$init};
+            }
+        }
+        my %seen;
+        @EXPORT_OK = sort grep { !$seen{$_}++ } map {@$_} values %EXPORT_TAGS;
         $EXPORT_TAGS{all} = [@EXPORT_OK];
         __PACKAGE__->export_to_level( 1, $pkg, @wants );
     }
@@ -195,16 +204,20 @@ raylib module groups.
     }
 
     sub UpdateCamera ( $camera, $mode ) {
-        my $ptr = _camera3d_ptr($camera);
+        my $pinned = Affix::is_pin($camera);
+        my $ptr    = $pinned ? $camera : _camera3d_ptr($camera);
         _UpdateCamera( $ptr, $mode );
         _sync_camera3d( $camera, $ptr );
+        Affix::free($ptr) unless $pinned;
         return $camera;
     }
 
     sub UpdateCameraPro ( $camera, $movement, $rotation, $zoom ) {
-        my $ptr = _camera3d_ptr($camera);
+        my $pinned = Affix::is_pin($camera);
+        my $ptr    = $pinned ? $camera : _camera3d_ptr($camera);
         _UpdateCameraPro( $ptr, $movement, $rotation, $zoom );
         _sync_camera3d( $camera, $ptr );
+        Affix::free($ptr) unless $pinned;
         return $camera;
     }
     no warnings 'redefine';
@@ -239,21 +252,36 @@ raylib module groups.
     }
 
     sub LoadVrStereoConfig ($device) {
-        my $dp  = Affix::malloc( Affix::sizeof( VrDeviceInfo() ) );
-        my $dc  = Affix::cast( $dp, VrDeviceInfo() );
-        my $src = Affix::is_pin($device) ? Affix::cast( $device, VrDeviceInfo() ) : $device;
-        _copy_struct_fields( $dc, $src, _vr_device_fields() );
-
-        # Win64/Affix: by-value large struct returns can be unsafe. Prefer hidden-pointer forms.
-        my $ret = Affix::malloc( Affix::sizeof( VrStereoConfig() ) );
-        my $ok  = eval {
-            state $fn //= Affix::wrap( _raylib_lib_path(), 'LoadVrStereoConfig', [ Affix::Pointer( [ VrStereoConfig() ] ), VrDeviceInfo() ],
-                Affix::Void() );
-            $fn->( $ret, $dc );
-            1;
+        my $dp_owned = !Affix::is_pin($device);
+        my $dp       = $dp_owned ? Affix::malloc( Affix::sizeof( VrDeviceInfo() ) ) : $device;
+        my $dc       = Affix::cast( $dp, VrDeviceInfo() );
+        _copy_struct_fields( $dc, $device, _vr_device_fields() ) if $dp_owned;
+        my $is_win64 = ( $Config{osname} eq 'MSWin32' && $Config{ptrsize} == 8 && $Config{archname} !~ /arm64/i );
+        my $ret      = Affix::malloc( Affix::sizeof( VrStereoConfig() ) );
+        my $ok       = 0;
+        my $last_err;
+        my $try_by_value = sub {
+            my $cfg = eval {
+                state $fn //= Affix::wrap( _raylib_lib_path(), 'LoadVrStereoConfig', [ VrDeviceInfo() ], VrStereoConfig() );
+                $fn->($dc);
+            };
+            if ( defined $cfg && !$@ ) {
+                _copy_struct_fields( Affix::cast( $ret, VrStereoConfig() ), $cfg, _vr_config_fields() );
+                return 1;
+            }
+            $last_err = $@ if $@;
+            return 0;
         };
-        if ( !$ok ) {
-            $ok = eval {
+        my $try_hidden_ptr = sub {
+            my $ran = eval {
+                state $fn //= Affix::wrap( _raylib_lib_path(), 'LoadVrStereoConfig', [ Affix::Pointer( [ VrStereoConfig() ] ), VrDeviceInfo() ],
+                    Affix::Void() );
+                $fn->( $ret, $dc );
+                1;
+            };
+            return 1 if $ran;
+            $last_err = $@ if $@;
+            $ran      = eval {
                 state $fn
                     //= Affix::wrap( _raylib_lib_path(), 'LoadVrStereoConfig',
                     [ Affix::Pointer( [ VrStereoConfig() ] ), Affix::Pointer( [ VrDeviceInfo() ] ) ],
@@ -261,19 +289,23 @@ raylib module groups.
                 $fn->( $ret, $dp );
                 1;
             };
-        }
-        if ( !$ok ) {
+            return 1       if $ran;
+            $last_err = $@ if $@;
+            return 0;
+        };
+        if ($is_win64) {
 
-            # Last resort: C API by-value return (known risky on Win64).
-            my $cfg = eval {
-                state $fn //= Affix::wrap( _raylib_lib_path(), 'LoadVrStereoConfig', [ VrDeviceInfo() ], VrStereoConfig() );
-                $fn->($dc);
-            };
-            croak "LoadVrStereoConfig failed: $@" if !defined($cfg) || $@;
-            my $outp = Affix::malloc( Affix::sizeof( VrStereoConfig() ) );
-            my $outc = Affix::cast( $outp, VrStereoConfig() );
-            _copy_struct_fields( $outc, $cfg, _vr_config_fields() );
-            $ret = $outp;
+            # Win64/Affix: by-value large struct returns can be unsafe. Prefer hidden-pointer forms.
+            $ok = $try_hidden_ptr->() || $try_by_value->();
+        }
+        else {
+            # SysV / ARM64: always use the real C by-value signature first.
+            $ok = $try_by_value->() || $try_hidden_ptr->();
+        }
+        Affix::free($dp) if $dp_owned;
+        if ( !$ok ) {
+            Affix::free($ret);
+            croak 'LoadVrStereoConfig failed' . ( defined $last_err && length $last_err ? ": $last_err" : '' );
         }
         my $out = Affix::cast( $ret, VrStereoConfig() );
         return {
@@ -451,24 +483,32 @@ raylib module groups.
     }
 
     sub PlayAutomationEvent ($event) {
-        my $ok = eval {
-            state $fn //= Affix::wrap( _raylib_lib_path(), 'PlayAutomationEvent', [ AutomationEvent() ], Affix::Void() );
-            my $ptr = Affix::malloc( Affix::sizeof( AutomationEvent() ) );
-            my $c   = Affix::cast( $ptr, AutomationEvent() );
+        my $ptr_owned = !Affix::is_pin($event);
+        my $ptr       = $ptr_owned ? Affix::malloc( Affix::sizeof( AutomationEvent() ) ) : $event;
+        my $c         = Affix::cast( $ptr, AutomationEvent() );
+        if ($ptr_owned) {
             $c->{frame}  = $event->{frame}  || 0;
             $c->{type}   = $event->{type}   || 0;
             $c->{params} = $event->{params} || [ 0, 0, 0, 0 ];
+        }
+        my $ok = eval {
+            state $fn //= Affix::wrap( _raylib_lib_path(), 'PlayAutomationEvent', [ AutomationEvent() ], Affix::Void() );
             $fn->($c);
             1;
         };
-        return if $ok;
-        state $fn_p //= Affix::wrap( _raylib_lib_path(), 'PlayAutomationEvent', [ Affix::Pointer( [ AutomationEvent() ] ) ], Affix::Void() );
-        my $ptr = Affix::malloc( Affix::sizeof( AutomationEvent() ) );
-        my $c   = Affix::cast( $ptr, AutomationEvent() );
-        $c->{frame}  = $event->{frame}  || 0;
-        $c->{type}   = $event->{type}   || 0;
-        $c->{params} = $event->{params} || [ 0, 0, 0, 0 ];
-        $fn_p->($ptr);
+        if ( !$ok ) {
+            my $err;
+            $ok = eval {
+                state $fn_p //= Affix::wrap( _raylib_lib_path(), 'PlayAutomationEvent', [ Affix::Pointer( [ AutomationEvent() ] ) ], Affix::Void() );
+                $fn_p->($ptr);
+                1;
+            };
+            $err = $@ unless $ok;
+            Affix::free($ptr) if $ptr_owned;
+            die $err unless $ok;
+            return;
+        }
+        Affix::free($ptr) if $ptr_owned;
         return;
     }
     use warnings 'redefine';
@@ -987,7 +1027,7 @@ Values: NPATCH_NINE_PATCH, NPATCH_THREE_PATCH_VERTICAL, NPATCH_THREE_PATCH_HORIZ
             scale             => Array [ Float,    2 ],
             scaleIn           => Array [ Float,    2 ]
         ];
-        _typedef_and_export FilePathList         => Struct [ count => UInt, paths => Pointer [Void] ];
+        _typedef_and_export FilePathList         => Struct [ capacity => UInt, count => UInt, paths  => Pointer [Void] ];
         _typedef_and_export AutomationEvent      => Struct [ frame    => UInt, type  => UInt, params => Array [ Int, 4 ] ];
         _typedef_and_export AutomationEventList  => Struct [ capacity => UInt, count => UInt, events => Pointer [ AutomationEvent() ] ];
         _typedef_and_export TraceLogCallback     => Pointer [Void];
@@ -5190,48 +5230,74 @@ function is not following raymath conventions defined in header: NOT self-contai
             warn "Raylib: MatrixDecompose unavailable\n";
 
         sub Vector3OrthoNormalize ( $v1, $v2 ) {
-            my $a = Affix::malloc( Affix::sizeof( Vector3() ) );
-            my $b = Affix::malloc( Affix::sizeof( Vector3() ) );
-            my $x = Affix::cast( $a, Vector3() );
-            my $y = Affix::cast( $b, Vector3() );
-            $x->{x} = $v1->{x} // 0;
-            $x->{y} = $v1->{y} // 0;
-            $x->{z} = $v1->{z} // 0;
-            $y->{x} = $v2->{x} // 0;
-            $y->{y} = $v2->{y} // 0;
-            $y->{z} = $v2->{z} // 0;
-            _raw_Vector3OrthoNormalize( $a, $b );
-            $v1->{x} = $x->{x};
-            $v1->{y} = $x->{y};
-            $v1->{z} = $x->{z};
-            $v2->{x} = $y->{x};
-            $v2->{y} = $y->{y};
-            $v2->{z} = $y->{z};
+            my $a  = Affix::malloc( Affix::sizeof( Vector3() ) );
+            my $b  = Affix::malloc( Affix::sizeof( Vector3() ) );
+            my $ok = eval {
+                my $x = Affix::cast( $a, Vector3() );
+                my $y = Affix::cast( $b, Vector3() );
+                $x->{x} = $v1->{x} // 0;
+                $x->{y} = $v1->{y} // 0;
+                $x->{z} = $v1->{z} // 0;
+                $y->{x} = $v2->{x} // 0;
+                $y->{y} = $v2->{y} // 0;
+                $y->{z} = $v2->{z} // 0;
+                _raw_Vector3OrthoNormalize( $a, $b );
+                $v1->{x} = 0 + $x->{x};
+                $v1->{y} = 0 + $x->{y};
+                $v1->{z} = 0 + $x->{z};
+                $v2->{x} = 0 + $y->{x};
+                $v2->{y} = 0 + $y->{y};
+                $v2->{z} = 0 + $y->{z};
+                1;
+            };
+            my $err = $@;
+            Affix::free($a);
+            Affix::free($b);
+            die $err unless $ok;
             return ( $v1, $v2 );
         }
 
         sub QuaternionToAxisAngle ($q) {
-            my $ap    = Affix::malloc( Affix::sizeof( Vector3() ) );
-            my $aa    = Affix::malloc( Affix::sizeof(Float) );
-            my $angle = Affix::cast( $aa, Affix::Pointer( [ Affix::Float() ] ) );
-            _raw_QuaternionToAxisAngle( $q, $ap, $angle );
-            my $axis = Affix::cast( $ap, Vector3() );
-            return { axis => { x => $axis->{x}, y => $axis->{y}, z => $axis->{z} }, angle => $$angle };
+            my $ap = Affix::malloc( Affix::sizeof( Vector3() ) );
+            my $aa = Affix::malloc( Affix::sizeof(Float) );
+            my $res;
+            my $ok = eval {
+                my $angle = Affix::cast( $aa, Affix::Pointer( [ Affix::Float() ] ) );
+                _raw_QuaternionToAxisAngle( $q, $ap, $angle );
+                my $axis = Affix::cast( $ap, Vector3() );
+                $res = { axis => { x => 0 + $axis->{x}, y => 0 + $axis->{y}, z => 0 + $axis->{z} }, angle => 0 + $$angle };
+                1;
+            };
+            my $err = $@;
+            Affix::free($ap);
+            Affix::free($aa);
+            die $err unless $ok;
+            return $res;
         }
 
         sub MatrixDecompose ($m) {
             my $tp = Affix::malloc( Affix::sizeof( Vector3() ) );
             my $rp = Affix::malloc( Affix::sizeof( Quaternion() ) );
             my $sp = Affix::malloc( Affix::sizeof( Vector3() ) );
-            _raw_MatrixDecompose( $m, $tp, $rp, $sp );
-            my $t = Affix::cast( $tp, Vector3() );
-            my $r = Affix::cast( $rp, Quaternion() );
-            my $s = Affix::cast( $sp, Vector3() );
-            return {
-                translation => { x => $t->{x}, y => $t->{y}, z => $t->{z} },
-                rotation    => { x => $r->{x}, y => $r->{y}, z => $r->{z}, w => $r->{w} },
-                scale       => { x => $s->{x}, y => $s->{y}, z => $s->{z} }
+            my $res;
+            my $ok = eval {
+                _raw_MatrixDecompose( $m, $tp, $rp, $sp );
+                my $t = Affix::cast( $tp, Vector3() );
+                my $r = Affix::cast( $rp, Quaternion() );
+                my $s = Affix::cast( $sp, Vector3() );
+                $res = {
+                    translation => { x => 0 + $t->{x}, y => 0 + $t->{y}, z => 0 + $t->{z} },
+                    rotation    => { x => 0 + $r->{x}, y => 0 + $r->{y}, z => 0 + $r->{z}, w => 0 + $r->{w} },
+                    scale       => { x => 0 + $s->{x}, y => 0 + $s->{y}, z => 0 + $s->{z} }
+                };
+                1;
             };
+            my $err = $@;
+            Affix::free($tp);
+            Affix::free($rp);
+            Affix::free($sp);
+            die $err unless $ok;
+            return $res;
         }
         _func_and_export( 'Vector3OrthoNormalize', \&Vector3OrthoNormalize );
         _func_and_export( 'QuaternionToAxisAngle', \&QuaternionToAxisAngle );

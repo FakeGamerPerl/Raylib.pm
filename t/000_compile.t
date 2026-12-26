@@ -2,7 +2,9 @@ use v5.40;
 use Test2::V0;
 use blib;
 use Raylib qw[:all];
+#
 ok $Raylib::VERSION, 'Raylib::VERSION: ' . $Raylib::VERSION;
+#
 imported_ok qw[
     Vector2 Vector3 Vector4 Quaternion Matrix Color Rectangle
     Ray RayCollision Image Texture Texture2D AudioStream Sound Music
@@ -19,5 +21,5 @@ imported_ok qw[
     LoadImage LoadTexture DrawTexture InitAudioDevice LoadSound
     PlayMusicStream
 ];
-pass 'all core symbols compiled and exported';
+#
 done_testing;

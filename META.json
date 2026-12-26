@@ -137,7 +137,16 @@
       ".gitignore",
       ".clang-format",
       ".github/**",
-      "eg/dev.pl"
+      "eg/dev.pl",
+      "eg/audio/**",
+      "eg/core/**",
+      "eg/demos/**",
+      "eg/textures/**",
+      "eg/text/**",
+      "eg/shaders/**",
+      "eg/shapes/**",
+      "eg/others/**",
+      "eg/models/**"
    ],
    "x_plugins" : [
       "GitHubActions"

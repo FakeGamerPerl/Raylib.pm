@@ -2,6 +2,7 @@ use v5.40;
 use Test2::V0;
 use blib;
 use Raylib qw[:all];
+#
 my $v = Vector2Add( { x => 1, y => 2 }, { x => 3, y => 4 } );
 is ref($v),                                                     'HASH',   'Vector2Add returns a Color-style hash reference';
 is [ $v->{x}, $v->{y} ],                                        [ 4, 6 ], 'Vector2Add adds components';
@@ -24,4 +25,5 @@ SetRandomSeed(42);
 my $r = GetRandomValue( 1, 100 );
 ok $r >= 1 && $r <= 100, "GetRandomValue is in range ($r)";
 is GetRandomValue( 7, 7 ), 7, 'GetRandomValue with equal bounds';
+#
 done_testing;
