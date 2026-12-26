@@ -7,7 +7,7 @@ print Dumper(\@ARGV);
 my @args;
 for ( my $i = 0; $i < @ARGV; $i++ ) {
     if    ( $ARGV[$i] eq '--make' )     { $i++ }
-    elsif ( $ARGV[$i] =~ /\A--make=/ )  { next }
+    elsif ( $ARGV[$i] =~ /\A-+make=/ )  { next }
     else                                { push @args, $ARGV[$i] }
 }
 
