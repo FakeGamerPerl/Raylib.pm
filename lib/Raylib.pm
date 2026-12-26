@@ -46,15 +46,11 @@ Raylib - Perl wrapper for raylib, the simple and easy-to-use game library
 
 =head1 DESCRIPTION
 
+C<Raylib> brings window management, input handling, 2D shapes, textures, text rendering, 3D models, audio,
+vector/matrix math, camera helpers, and low-level C<rlgl>. I've been porting examples which you may find in the
+L<project's repo|https://github.com/FakeGamerPerl/Raylib.pm/tree/main/eg>.
+
 Write games!
-
-C structs are mapped to Perl hash references. For example, a color is C<< { r => 255, g => 0, b => 0, a => 255 } >>.
-By-value struct results are copied into independent hashes, so several render textures or vectors can be stored at once
-without aliasing Affix's reusable return buffer. Pointer-backed fields (such as C<Image.data>) keep their original C
-memory. Enums are installed as constant subroutines. Named colors are available from C<:colors>.
-
-This module aims to cover the full raylib 6.0 API. One-line function descriptions are taken from the raylib 6.0
-header/cheatsheet.
 
 =head2 Export Tags
 
