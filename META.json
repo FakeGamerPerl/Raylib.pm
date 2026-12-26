@@ -112,7 +112,7 @@
          "version" : "v0.0.1"
       }
    },
-   "release_status" : "testing",
+   "release_status" : "stable",
    "resources" : {
       "bugtracker" : {
          "web" : "https://github.com/FakeGamerPerl/Raylib.pm/issues"

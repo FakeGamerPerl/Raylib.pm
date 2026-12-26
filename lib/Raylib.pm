@@ -47,8 +47,10 @@ Raylib - Perl wrapper for raylib, the simple and easy-to-use game library
 =head1 DESCRIPTION
 
 C<Raylib> brings window management, input handling, 2D shapes, textures, text rendering, 3D models, audio,
-vector/matrix math, camera helpers, and low-level C<rlgl>. I've been porting examples which you may find in the
-L<project's repo|https://github.com/FakeGamerPerl/Raylib.pm/tree/main/eg>.
+vector/matrix math, camera helpers, and low-level C<rlgl> to Perl. I've been porting examples which you may find in the
+L<project's repo|https://github.com/FakeGamerPerl/Raylib.pm/tree/main/eg>. There are too many to include with the dist.
+
+Anyway...
 
 Write games!
 
