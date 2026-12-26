@@ -4,7 +4,7 @@ use Raylib qw[:all];
 
 # Based on raylib [shapes] example - recursive tree
 # https://github.com/raysan5/raylib/blob/master/examples/shapes/shapes_recursive_tree.c
-# Adapted: raygui controls replaced with keyboard controls.
+# GUI controls use the upstream raygui widgets.
 use constant DEG2RAD => 3.14159265358979323846 / 180.0;
 my $screenWidth  = 800;
 my $screenHeight = 450;
@@ -19,27 +19,6 @@ my $bezier      = 0;
 SetTargetFPS(60);
 
 until ( WindowShouldClose() ) {
-    $angle       += 1    if IsKeyDown(KEY_Q);
-    $angle       -= 1    if IsKeyDown(KEY_A);
-    $length      += 2    if IsKeyDown(KEY_W);
-    $length      -= 2    if IsKeyDown(KEY_S);
-    $branchDecay += 0.01 if IsKeyDown(KEY_E);
-    $branchDecay -= 0.01 if IsKeyDown(KEY_D);
-    $treeDepth   += 0.1  if IsKeyDown(KEY_R);
-    $treeDepth   -= 0.1  if IsKeyDown(KEY_F);
-    $thick       += 0.1  if IsKeyDown(KEY_T);
-    $thick       -= 0.1  if IsKeyDown(KEY_G);
-    $bezier      = !$bezier if IsKeyPressed(KEY_B);
-    $angle       = 0        if $angle < 0;
-    $angle       = 180      if $angle > 180;
-    $length      = 12       if $length < 12;
-    $length      = 240      if $length > 240;
-    $branchDecay = 0.1      if $branchDecay < 0.1;
-    $branchDecay = 0.78     if $branchDecay > 0.78;
-    $treeDepth   = 1        if $treeDepth < 1;
-    $treeDepth   = 10       if $treeDepth > 10;
-    $thick       = 1        if $thick < 1;
-    $thick       = 8        if $thick > 8;
     my $theta       = $angle * DEG2RAD;
     my $maxBranches = int( 2**int($treeDepth) );
     my @branches;
@@ -82,12 +61,12 @@ until ( WindowShouldClose() ) {
     }
     DrawLine( 580, 0, 580, GetScreenHeight(), { r => 218, g => 218, b => 218, a => 255 } );
     DrawRectangle( 580, 0, GetScreenWidth(), GetScreenHeight(), { r => 232, g => 232, b => 232, a => 255 } );
-    DrawText( sprintf( 'Angle Q/A: %.0f',  $angle ),                 590, 40,  20, DARKGRAY() );
-    DrawText( sprintf( 'Length W/S: %.0f', $length ),                590, 70,  20, DARKGRAY() );
-    DrawText( sprintf( 'Decay E/D: %.2f',  $branchDecay ),           590, 100, 20, DARKGRAY() );
-    DrawText( sprintf( 'Depth R/F: %.0f',  $treeDepth ),             590, 130, 20, DARKGRAY() );
-    DrawText( sprintf( 'Thick T/G: %.0f',  $thick ),                 590, 160, 20, DARKGRAY() );
-    DrawText( sprintf( 'Bezier B: %s',     $bezier ? 'ON' : 'OFF' ), 590, 190, 20, DARKGRAY() );
+    GuiSliderBar( { x => 640, y => 40, width => 120, height => 20 }, 'Angle',  sprintf( '%.0f', $angle ),       $angle,       0, 180 );
+    GuiSliderBar( { x => 640, y => 70, width => 120, height => 20 }, 'Length', sprintf( '%.0f', $length ),      $length,      12.0, 240.0 );
+    GuiSliderBar( { x => 640, y => 100, width => 120, height => 20 }, 'Decay',  sprintf( '%.2f', $branchDecay ), $branchDecay, 0.1, 0.78 );
+    GuiSliderBar( { x => 640, y => 130, width => 120, height => 20 }, 'Depth',  sprintf( '%.0f', $treeDepth ),   $treeDepth,   1.0, 10.0 );
+    GuiSliderBar( { x => 640, y => 160, width => 120, height => 20 }, 'Thick',  sprintf( '%.0f', $thick ),       $thick,       1, 8 );
+    GuiCheckBox( { x => 640, y => 190, width => 20, height => 20 }, 'Bezier', $bezier );
     DrawFPS( 10, 10 );
     EndDrawing();
 }

@@ -49,3 +49,7 @@ SDL3.html
 eg/voxel/
 
 raylib-master/
+/eg/core/automation.rae
+c-reference/
+bench/
+share/

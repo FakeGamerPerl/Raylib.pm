@@ -23,18 +23,18 @@ CloseWindow();
 
 # DESCRIPTION
 
-`Raylib` gives Perl programs direct access to raylib 6.x through
-[Affix](https://metacpan.org/pod/Affix). The native shared library is supplied by [Alien::Raylib6](https://metacpan.org/pod/Alien%3A%3ARaylib6).
+`Raylib` gives Perl programs direct access to raylib 6.x through [Affix](https://metacpan.org/pod/Affix). The native shared library is supplied by
+[Alien::Raylib6](https://metacpan.org/pod/Alien%3A%3ARaylib6).
 
-C structs are mapped to Perl hash references. For example, a color is
-`{ r => 255, g => 0, b => 0, a => 255 }`. By-value struct results are
-copied into independent hashes, so several render textures or vectors can be
-stored at once without aliasing Affix's reusable return buffer. Pointer-backed
-fields (such as `Image.data`) keep their original C memory. Enums are
-installed as constant subroutines. Named colors are available from `:colors`.
+C structs are mapped to Perl hash references. For example, a color is `{ r => 255, g => 0, b => 0, a => 255 }`.
+By-value struct results are copied into independent hashes, so several render textures or vectors can be stored at once
+without aliasing Affix's reusable return buffer. Pointer-backed fields (such as `Image.data`) keep their original C
+memory. Draw functions that take C arrays (`DrawLineStrip`, `DrawTriangleFan`, `DrawTriangleStrip`, the spline functions,
+`DrawTriangleStrip3D` and `DrawMeshInstanced`) accept Perl array references of struct hashes and build the contiguous C
+array for you. Enums are installed as constant subroutines. Named colors are available from `:colors`.
 
-This module aims to cover the full raylib 6.0 API. One-line function
-descriptions are taken from the raylib 6.0 header/cheatsheet.
+This module aims to cover the full raylib 6.0 API. One-line function descriptions are taken from the raylib 6.0
+header/cheatsheet.
 
 ## Export Tags
 
@@ -53,6 +53,10 @@ descriptions are taken from the raylib 6.0 header/cheatsheet.
 - `:core`, `:shapes`, `:textures`, `:text`, `:models`, `:audio`, `:math`, `:rlgl`, `:rcamera`
 
     raylib module groups.
+
+- `:gui`
+
+    The complete raygui 5.0-dev API from the `raygui.h` shipped with raylib 6.0, backed by a bundled companion shared library.
 
 # TYPES AND CONSTANTS
 
@@ -118,7 +122,8 @@ descriptions are taken from the raylib 6.0 header/cheatsheet.
 
 - `Mesh`
 
-    Fields: vertexCount, triangleCount, vertices, texcoords, texcoords2, normals, tangents, colors, indices, boneCount, boneIndices, boneWeights, animVertices, animNormals, vaoId, vboId.
+    Fields: vertexCount, triangleCount, vertices, texcoords, texcoords2, normals, tangents, colors, indices, boneCount,
+    boneIndices, boneWeights, animVertices, animNormals, vaoId, vboId.
 
 - `Shader`
 
@@ -182,7 +187,8 @@ descriptions are taken from the raylib 6.0 header/cheatsheet.
 
 - `VrDeviceInfo`
 
-    Fields: hResolution, vResolution, hScreenSize, vScreenSize, eyeToScreenDistance, lensSeparationDistance, interpupillaryDistance, lensDistortionValues, chromaAbCorrection.
+    Fields: hResolution, vResolution, hScreenSize, vScreenSize, eyeToScreenDistance, lensSeparationDistance,
+    interpupillaryDistance, lensDistortionValues, chromaAbCorrection.
 
 - `VrStereoConfig`
 
@@ -250,7 +256,10 @@ descriptions are taken from the raylib 6.0 header/cheatsheet.
 
 - `ConfigFlags`
 
-    Values: FLAG\_VSYNC\_HINT, FLAG\_FULLSCREEN\_MODE, FLAG\_WINDOW\_RESIZABLE, FLAG\_WINDOW\_UNDECORATED, FLAG\_WINDOW\_HIDDEN, FLAG\_WINDOW\_MINIMIZED, FLAG\_WINDOW\_MAXIMIZED, FLAG\_WINDOW\_UNFOCUSED, FLAG\_WINDOW\_TOPMOST, FLAG\_WINDOW\_ALWAYS\_RUN, FLAG\_WINDOW\_TRANSPARENT, FLAG\_WINDOW\_HIGHDPI, FLAG\_WINDOW\_MOUSE\_PASSTHROUGH, FLAG\_BORDERLESS\_WINDOWED\_MODE, FLAG\_MSAA\_4X\_HINT, FLAG\_INTERLACED\_HINT.
+    Values: FLAG\_VSYNC\_HINT, FLAG\_FULLSCREEN\_MODE, FLAG\_WINDOW\_RESIZABLE, FLAG\_WINDOW\_UNDECORATED, FLAG\_WINDOW\_HIDDEN,
+    FLAG\_WINDOW\_MINIMIZED, FLAG\_WINDOW\_MAXIMIZED, FLAG\_WINDOW\_UNFOCUSED, FLAG\_WINDOW\_TOPMOST, FLAG\_WINDOW\_ALWAYS\_RUN,
+    FLAG\_WINDOW\_TRANSPARENT, FLAG\_WINDOW\_HIGHDPI, FLAG\_WINDOW\_MOUSE\_PASSTHROUGH, FLAG\_BORDERLESS\_WINDOWED\_MODE,
+    FLAG\_MSAA\_4X\_HINT, FLAG\_INTERLACED\_HINT.
 
 - `TraceLogLevel`
 
@@ -258,35 +267,65 @@ descriptions are taken from the raylib 6.0 header/cheatsheet.
 
 - `KeyboardKey`
 
-    Values: KEY\_NULL, KEY\_APOSTROPHE, KEY\_COMMA, KEY\_MINUS, KEY\_PERIOD, KEY\_SLASH, KEY\_ZERO, KEY\_ONE, KEY\_TWO, KEY\_THREE, KEY\_FOUR, KEY\_FIVE, KEY\_SIX, KEY\_SEVEN, KEY\_EIGHT, KEY\_NINE, KEY\_SEMICOLON, KEY\_EQUAL, KEY\_A, KEY\_B, KEY\_C, KEY\_D, KEY\_E, KEY\_F, KEY\_G, KEY\_H, KEY\_I, KEY\_J, KEY\_K, KEY\_L, KEY\_M, KEY\_N, KEY\_O, KEY\_P, KEY\_Q, KEY\_R, KEY\_S, KEY\_T, KEY\_U, KEY\_V, KEY\_W, KEY\_X, KEY\_Y, KEY\_Z, KEY\_LEFT\_BRACKET, KEY\_BACKSLASH, KEY\_RIGHT\_BRACKET, KEY\_GRAVE, KEY\_SPACE, KEY\_ESCAPE, KEY\_ENTER, KEY\_TAB, KEY\_BACKSPACE, KEY\_INSERT, KEY\_DELETE, KEY\_RIGHT, KEY\_LEFT, KEY\_DOWN, KEY\_UP, KEY\_PAGE\_UP, KEY\_PAGE\_DOWN, KEY\_HOME, KEY\_END, KEY\_CAPS\_LOCK, KEY\_SCROLL\_LOCK, KEY\_NUM\_LOCK, KEY\_PRINT\_SCREEN, KEY\_PAUSE, KEY\_F1, KEY\_F2, KEY\_F3, KEY\_F4, KEY\_F5, KEY\_F6, KEY\_F7, KEY\_F8, KEY\_F9, KEY\_F10, KEY\_F11, KEY\_F12, KEY\_LEFT\_SHIFT, KEY\_LEFT\_CONTROL, KEY\_LEFT\_ALT, KEY\_LEFT\_SUPER, KEY\_RIGHT\_SHIFT, KEY\_RIGHT\_CONTROL, KEY\_RIGHT\_ALT, KEY\_RIGHT\_SUPER, KEY\_KB\_MENU, KEY\_KP\_0, KEY\_KP\_1, KEY\_KP\_2, KEY\_KP\_3, KEY\_KP\_4, KEY\_KP\_5, KEY\_KP\_6, KEY\_KP\_7, KEY\_KP\_8, KEY\_KP\_9, KEY\_KP\_DECIMAL, KEY\_KP\_DIVIDE, KEY\_KP\_MULTIPLY, KEY\_KP\_SUBTRACT, KEY\_KP\_ADD, KEY\_KP\_ENTER, KEY\_KP\_EQUAL, KEY\_BACK, KEY\_MENU, KEY\_VOLUME\_UP, KEY\_VOLUME\_DOWN.
+    Values: KEY\_NULL, KEY\_APOSTROPHE, KEY\_COMMA, KEY\_MINUS, KEY\_PERIOD, KEY\_SLASH, KEY\_ZERO, KEY\_ONE, KEY\_TWO, KEY\_THREE,
+    KEY\_FOUR, KEY\_FIVE, KEY\_SIX, KEY\_SEVEN, KEY\_EIGHT, KEY\_NINE, KEY\_SEMICOLON, KEY\_EQUAL, KEY\_A, KEY\_B, KEY\_C, KEY\_D,
+    KEY\_E, KEY\_F, KEY\_G, KEY\_H, KEY\_I, KEY\_J, KEY\_K, KEY\_L, KEY\_M, KEY\_N, KEY\_O, KEY\_P, KEY\_Q, KEY\_R, KEY\_S, KEY\_T, KEY\_U,
+    KEY\_V, KEY\_W, KEY\_X, KEY\_Y, KEY\_Z, KEY\_LEFT\_BRACKET, KEY\_BACKSLASH, KEY\_RIGHT\_BRACKET, KEY\_GRAVE, KEY\_SPACE,
+    KEY\_ESCAPE, KEY\_ENTER, KEY\_TAB, KEY\_BACKSPACE, KEY\_INSERT, KEY\_DELETE, KEY\_RIGHT, KEY\_LEFT, KEY\_DOWN, KEY\_UP,
+    KEY\_PAGE\_UP, KEY\_PAGE\_DOWN, KEY\_HOME, KEY\_END, KEY\_CAPS\_LOCK, KEY\_SCROLL\_LOCK, KEY\_NUM\_LOCK, KEY\_PRINT\_SCREEN,
+    KEY\_PAUSE, KEY\_F1, KEY\_F2, KEY\_F3, KEY\_F4, KEY\_F5, KEY\_F6, KEY\_F7, KEY\_F8, KEY\_F9, KEY\_F10, KEY\_F11, KEY\_F12,
+    KEY\_LEFT\_SHIFT, KEY\_LEFT\_CONTROL, KEY\_LEFT\_ALT, KEY\_LEFT\_SUPER, KEY\_RIGHT\_SHIFT, KEY\_RIGHT\_CONTROL, KEY\_RIGHT\_ALT,
+    KEY\_RIGHT\_SUPER, KEY\_KB\_MENU, KEY\_KP\_0, KEY\_KP\_1, KEY\_KP\_2, KEY\_KP\_3, KEY\_KP\_4, KEY\_KP\_5, KEY\_KP\_6, KEY\_KP\_7, KEY\_KP\_8,
+    KEY\_KP\_9, KEY\_KP\_DECIMAL, KEY\_KP\_DIVIDE, KEY\_KP\_MULTIPLY, KEY\_KP\_SUBTRACT, KEY\_KP\_ADD, KEY\_KP\_ENTER, KEY\_KP\_EQUAL,
+    KEY\_BACK, KEY\_MENU, KEY\_VOLUME\_UP, KEY\_VOLUME\_DOWN.
 
 - `MouseButton`
 
-    Values: MOUSE\_BUTTON\_LEFT, MOUSE\_BUTTON\_RIGHT, MOUSE\_BUTTON\_MIDDLE, MOUSE\_BUTTON\_SIDE, MOUSE\_BUTTON\_EXTRA, MOUSE\_BUTTON\_FORWARD, MOUSE\_BUTTON\_BACK.
+    Values: MOUSE\_BUTTON\_LEFT, MOUSE\_BUTTON\_RIGHT, MOUSE\_BUTTON\_MIDDLE, MOUSE\_BUTTON\_SIDE, MOUSE\_BUTTON\_EXTRA,
+    MOUSE\_BUTTON\_FORWARD, MOUSE\_BUTTON\_BACK.
 
 - `MouseCursor`
 
-    Values: MOUSE\_CURSOR\_DEFAULT, MOUSE\_CURSOR\_ARROW, MOUSE\_CURSOR\_IBEAM, MOUSE\_CURSOR\_CROSSHAIR, MOUSE\_CURSOR\_POINTING\_HAND, MOUSE\_CURSOR\_RESIZE\_EW, MOUSE\_CURSOR\_RESIZE\_NS, MOUSE\_CURSOR\_RESIZE\_NWSE, MOUSE\_CURSOR\_RESIZE\_NESW, MOUSE\_CURSOR\_RESIZE\_ALL, MOUSE\_CURSOR\_NOT\_ALLOWED.
+    Values: MOUSE\_CURSOR\_DEFAULT, MOUSE\_CURSOR\_ARROW, MOUSE\_CURSOR\_IBEAM, MOUSE\_CURSOR\_CROSSHAIR,
+    MOUSE\_CURSOR\_POINTING\_HAND, MOUSE\_CURSOR\_RESIZE\_EW, MOUSE\_CURSOR\_RESIZE\_NS, MOUSE\_CURSOR\_RESIZE\_NWSE,
+    MOUSE\_CURSOR\_RESIZE\_NESW, MOUSE\_CURSOR\_RESIZE\_ALL, MOUSE\_CURSOR\_NOT\_ALLOWED.
 
 - `GamepadButton`
 
-    Values: GAMEPAD\_BUTTON\_UNKNOWN, GAMEPAD\_BUTTON\_LEFT\_FACE\_UP, GAMEPAD\_BUTTON\_LEFT\_FACE\_RIGHT, GAMEPAD\_BUTTON\_LEFT\_FACE\_DOWN, GAMEPAD\_BUTTON\_LEFT\_FACE\_LEFT, GAMEPAD\_BUTTON\_RIGHT\_FACE\_UP, GAMEPAD\_BUTTON\_RIGHT\_FACE\_RIGHT, GAMEPAD\_BUTTON\_RIGHT\_FACE\_DOWN, GAMEPAD\_BUTTON\_RIGHT\_FACE\_LEFT, GAMEPAD\_BUTTON\_LEFT\_TRIGGER\_1, GAMEPAD\_BUTTON\_LEFT\_TRIGGER\_2, GAMEPAD\_BUTTON\_RIGHT\_TRIGGER\_1, GAMEPAD\_BUTTON\_RIGHT\_TRIGGER\_2, GAMEPAD\_BUTTON\_MIDDLE\_LEFT, GAMEPAD\_BUTTON\_MIDDLE, GAMEPAD\_BUTTON\_MIDDLE\_RIGHT, GAMEPAD\_BUTTON\_LEFT\_THUMB, GAMEPAD\_BUTTON\_RIGHT\_THUMB.
+    Values: GAMEPAD\_BUTTON\_UNKNOWN, GAMEPAD\_BUTTON\_LEFT\_FACE\_UP, GAMEPAD\_BUTTON\_LEFT\_FACE\_RIGHT,
+    GAMEPAD\_BUTTON\_LEFT\_FACE\_DOWN, GAMEPAD\_BUTTON\_LEFT\_FACE\_LEFT, GAMEPAD\_BUTTON\_RIGHT\_FACE\_UP,
+    GAMEPAD\_BUTTON\_RIGHT\_FACE\_RIGHT, GAMEPAD\_BUTTON\_RIGHT\_FACE\_DOWN, GAMEPAD\_BUTTON\_RIGHT\_FACE\_LEFT,
+    GAMEPAD\_BUTTON\_LEFT\_TRIGGER\_1, GAMEPAD\_BUTTON\_LEFT\_TRIGGER\_2, GAMEPAD\_BUTTON\_RIGHT\_TRIGGER\_1,
+    GAMEPAD\_BUTTON\_RIGHT\_TRIGGER\_2, GAMEPAD\_BUTTON\_MIDDLE\_LEFT, GAMEPAD\_BUTTON\_MIDDLE, GAMEPAD\_BUTTON\_MIDDLE\_RIGHT,
+    GAMEPAD\_BUTTON\_LEFT\_THUMB, GAMEPAD\_BUTTON\_RIGHT\_THUMB.
 
 - `GamepadAxis`
 
-    Values: GAMEPAD\_AXIS\_LEFT\_X, GAMEPAD\_AXIS\_LEFT\_Y, GAMEPAD\_AXIS\_RIGHT\_X, GAMEPAD\_AXIS\_RIGHT\_Y, GAMEPAD\_AXIS\_LEFT\_TRIGGER, GAMEPAD\_AXIS\_RIGHT\_TRIGGER.
+    Values: GAMEPAD\_AXIS\_LEFT\_X, GAMEPAD\_AXIS\_LEFT\_Y, GAMEPAD\_AXIS\_RIGHT\_X, GAMEPAD\_AXIS\_RIGHT\_Y,
+    GAMEPAD\_AXIS\_LEFT\_TRIGGER, GAMEPAD\_AXIS\_RIGHT\_TRIGGER.
 
 - `MaterialMapIndex`
 
-    Values: MATERIAL\_MAP\_ALBEDO, MATERIAL\_MAP\_METALNESS, MATERIAL\_MAP\_NORMAL, MATERIAL\_MAP\_ROUGHNESS, MATERIAL\_MAP\_OCCLUSION, MATERIAL\_MAP\_EMISSION, MATERIAL\_MAP\_HEIGHT, MATERIAL\_MAP\_CUBEMAP, MATERIAL\_MAP\_IRRADIANCE, MATERIAL\_MAP\_PREFILTER, MATERIAL\_MAP\_BRDF.
+    Values: MATERIAL\_MAP\_ALBEDO, MATERIAL\_MAP\_METALNESS, MATERIAL\_MAP\_NORMAL, MATERIAL\_MAP\_ROUGHNESS,
+    MATERIAL\_MAP\_OCCLUSION, MATERIAL\_MAP\_EMISSION, MATERIAL\_MAP\_HEIGHT, MATERIAL\_MAP\_CUBEMAP, MATERIAL\_MAP\_IRRADIANCE,
+    MATERIAL\_MAP\_PREFILTER, MATERIAL\_MAP\_BRDF.
 
 - `ShaderLocationIndex`
 
-    Values: SHADER\_LOC\_VERTEX\_POSITION, SHADER\_LOC\_VERTEX\_TEXCOORD01, SHADER\_LOC\_VERTEX\_TEXCOORD02, SHADER\_LOC\_VERTEX\_NORMAL, SHADER\_LOC\_VERTEX\_TANGENT, SHADER\_LOC\_VERTEX\_COLOR, SHADER\_LOC\_MATRIX\_MVP, SHADER\_LOC\_MATRIX\_VIEW, SHADER\_LOC\_MATRIX\_PROJECTION, SHADER\_LOC\_MATRIX\_MODEL, SHADER\_LOC\_MATRIX\_NORMAL, SHADER\_LOC\_VECTOR\_VIEW, SHADER\_LOC\_COLOR\_DIFFUSE, SHADER\_LOC\_COLOR\_SPECULAR, SHADER\_LOC\_COLOR\_AMBIENT, SHADER\_LOC\_MAP\_ALBEDO, SHADER\_LOC\_MAP\_METALNESS, SHADER\_LOC\_MAP\_NORMAL, SHADER\_LOC\_MAP\_ROUGHNESS, SHADER\_LOC\_MAP\_OCCLUSION, SHADER\_LOC\_MAP\_EMISSION, SHADER\_LOC\_MAP\_HEIGHT, SHADER\_LOC\_MAP\_CUBEMAP, SHADER\_LOC\_MAP\_IRRADIANCE, SHADER\_LOC\_MAP\_PREFILTER, SHADER\_LOC\_MAP\_BRDF, SHADER\_LOC\_VERTEX\_BONEIDS, SHADER\_LOC\_VERTEX\_BONEWEIGHTS, SHADER\_LOC\_MATRIX\_BONETRANSFORMS, SHADER\_LOC\_VERTEX\_INSTANCETRANSFORM.
+    Values: SHADER\_LOC\_VERTEX\_POSITION, SHADER\_LOC\_VERTEX\_TEXCOORD01, SHADER\_LOC\_VERTEX\_TEXCOORD02,
+    SHADER\_LOC\_VERTEX\_NORMAL, SHADER\_LOC\_VERTEX\_TANGENT, SHADER\_LOC\_VERTEX\_COLOR, SHADER\_LOC\_MATRIX\_MVP,
+    SHADER\_LOC\_MATRIX\_VIEW, SHADER\_LOC\_MATRIX\_PROJECTION, SHADER\_LOC\_MATRIX\_MODEL, SHADER\_LOC\_MATRIX\_NORMAL,
+    SHADER\_LOC\_VECTOR\_VIEW, SHADER\_LOC\_COLOR\_DIFFUSE, SHADER\_LOC\_COLOR\_SPECULAR, SHADER\_LOC\_COLOR\_AMBIENT,
+    SHADER\_LOC\_MAP\_ALBEDO, SHADER\_LOC\_MAP\_METALNESS, SHADER\_LOC\_MAP\_NORMAL, SHADER\_LOC\_MAP\_ROUGHNESS,
+    SHADER\_LOC\_MAP\_OCCLUSION, SHADER\_LOC\_MAP\_EMISSION, SHADER\_LOC\_MAP\_HEIGHT, SHADER\_LOC\_MAP\_CUBEMAP,
+    SHADER\_LOC\_MAP\_IRRADIANCE, SHADER\_LOC\_MAP\_PREFILTER, SHADER\_LOC\_MAP\_BRDF, SHADER\_LOC\_VERTEX\_BONEIDS,
+    SHADER\_LOC\_VERTEX\_BONEWEIGHTS, SHADER\_LOC\_MATRIX\_BONETRANSFORMS, SHADER\_LOC\_VERTEX\_INSTANCETRANSFORM.
 
 - `ShaderUniformDataType`
 
-    Values: SHADER\_UNIFORM\_FLOAT, SHADER\_UNIFORM\_VEC2, SHADER\_UNIFORM\_VEC3, SHADER\_UNIFORM\_VEC4, SHADER\_UNIFORM\_INT, SHADER\_UNIFORM\_IVEC2, SHADER\_UNIFORM\_IVEC3, SHADER\_UNIFORM\_IVEC4, SHADER\_UNIFORM\_UINT, SHADER\_UNIFORM\_UIVEC2, SHADER\_UNIFORM\_UIVEC3, SHADER\_UNIFORM\_UIVEC4, SHADER\_UNIFORM\_SAMPLER2D.
+    Values: SHADER\_UNIFORM\_FLOAT, SHADER\_UNIFORM\_VEC2, SHADER\_UNIFORM\_VEC3, SHADER\_UNIFORM\_VEC4, SHADER\_UNIFORM\_INT,
+    SHADER\_UNIFORM\_IVEC2, SHADER\_UNIFORM\_IVEC3, SHADER\_UNIFORM\_IVEC4, SHADER\_UNIFORM\_UINT, SHADER\_UNIFORM\_UIVEC2,
+    SHADER\_UNIFORM\_UIVEC3, SHADER\_UNIFORM\_UIVEC4, SHADER\_UNIFORM\_SAMPLER2D.
 
 - `ShaderAttributeDataType`
 
@@ -294,11 +333,19 @@ descriptions are taken from the raylib 6.0 header/cheatsheet.
 
 - `PixelFormat`
 
-    Values: PIXELFORMAT\_UNCOMPRESSED\_GRAYSCALE, PIXELFORMAT\_UNCOMPRESSED\_GRAY\_ALPHA, PIXELFORMAT\_UNCOMPRESSED\_R5G6B5, PIXELFORMAT\_UNCOMPRESSED\_R8G8B8, PIXELFORMAT\_UNCOMPRESSED\_R5G5B5A1, PIXELFORMAT\_UNCOMPRESSED\_R4G4B4A4, PIXELFORMAT\_UNCOMPRESSED\_R8G8B8A8, PIXELFORMAT\_UNCOMPRESSED\_R32, PIXELFORMAT\_UNCOMPRESSED\_R32G32B32, PIXELFORMAT\_UNCOMPRESSED\_R32G32B32A32, PIXELFORMAT\_UNCOMPRESSED\_R16, PIXELFORMAT\_UNCOMPRESSED\_R16G16B16, PIXELFORMAT\_UNCOMPRESSED\_R16G16B16A16, PIXELFORMAT\_COMPRESSED\_DXT1\_RGB, PIXELFORMAT\_COMPRESSED\_DXT1\_RGBA, PIXELFORMAT\_COMPRESSED\_DXT3\_RGBA, PIXELFORMAT\_COMPRESSED\_DXT5\_RGBA, PIXELFORMAT\_COMPRESSED\_ETC1\_RGB, PIXELFORMAT\_COMPRESSED\_ETC2\_RGB, PIXELFORMAT\_COMPRESSED\_ETC2\_EAC\_RGBA, PIXELFORMAT\_COMPRESSED\_PVRT\_RGB, PIXELFORMAT\_COMPRESSED\_PVRT\_RGBA, PIXELFORMAT\_COMPRESSED\_ASTC\_4x4\_RGBA, PIXELFORMAT\_COMPRESSED\_ASTC\_8x8\_RGBA.
+    Values: PIXELFORMAT\_UNCOMPRESSED\_GRAYSCALE, PIXELFORMAT\_UNCOMPRESSED\_GRAY\_ALPHA, PIXELFORMAT\_UNCOMPRESSED\_R5G6B5,
+    PIXELFORMAT\_UNCOMPRESSED\_R8G8B8, PIXELFORMAT\_UNCOMPRESSED\_R5G5B5A1, PIXELFORMAT\_UNCOMPRESSED\_R4G4B4A4,
+    PIXELFORMAT\_UNCOMPRESSED\_R8G8B8A8, PIXELFORMAT\_UNCOMPRESSED\_R32, PIXELFORMAT\_UNCOMPRESSED\_R32G32B32,
+    PIXELFORMAT\_UNCOMPRESSED\_R32G32B32A32, PIXELFORMAT\_UNCOMPRESSED\_R16, PIXELFORMAT\_UNCOMPRESSED\_R16G16B16,
+    PIXELFORMAT\_UNCOMPRESSED\_R16G16B16A16, PIXELFORMAT\_COMPRESSED\_DXT1\_RGB, PIXELFORMAT\_COMPRESSED\_DXT1\_RGBA,
+    PIXELFORMAT\_COMPRESSED\_DXT3\_RGBA, PIXELFORMAT\_COMPRESSED\_DXT5\_RGBA, PIXELFORMAT\_COMPRESSED\_ETC1\_RGB,
+    PIXELFORMAT\_COMPRESSED\_ETC2\_RGB, PIXELFORMAT\_COMPRESSED\_ETC2\_EAC\_RGBA, PIXELFORMAT\_COMPRESSED\_PVRT\_RGB,
+    PIXELFORMAT\_COMPRESSED\_PVRT\_RGBA, PIXELFORMAT\_COMPRESSED\_ASTC\_4x4\_RGBA, PIXELFORMAT\_COMPRESSED\_ASTC\_8x8\_RGBA.
 
 - `TextureFilter`
 
-    Values: TEXTURE\_FILTER\_POINT, TEXTURE\_FILTER\_BILINEAR, TEXTURE\_FILTER\_TRILINEAR, TEXTURE\_FILTER\_ANISOTROPIC\_4X, TEXTURE\_FILTER\_ANISOTROPIC\_8X, TEXTURE\_FILTER\_ANISOTROPIC\_16X.
+    Values: TEXTURE\_FILTER\_POINT, TEXTURE\_FILTER\_BILINEAR, TEXTURE\_FILTER\_TRILINEAR, TEXTURE\_FILTER\_ANISOTROPIC\_4X,
+    TEXTURE\_FILTER\_ANISOTROPIC\_8X, TEXTURE\_FILTER\_ANISOTROPIC\_16X.
 
 - `TextureWrap`
 
@@ -306,7 +353,8 @@ descriptions are taken from the raylib 6.0 header/cheatsheet.
 
 - `CubemapLayout`
 
-    Values: CUBEMAP\_LAYOUT\_AUTO\_DETECT, CUBEMAP\_LAYOUT\_LINE\_VERTICAL, CUBEMAP\_LAYOUT\_LINE\_HORIZONTAL, CUBEMAP\_LAYOUT\_CROSS\_THREE\_BY\_FOUR, CUBEMAP\_LAYOUT\_CROSS\_FOUR\_BY\_THREE.
+    Values: CUBEMAP\_LAYOUT\_AUTO\_DETECT, CUBEMAP\_LAYOUT\_LINE\_VERTICAL, CUBEMAP\_LAYOUT\_LINE\_HORIZONTAL,
+    CUBEMAP\_LAYOUT\_CROSS\_THREE\_BY\_FOUR, CUBEMAP\_LAYOUT\_CROSS\_FOUR\_BY\_THREE.
 
 - `FontType`
 
@@ -314,11 +362,13 @@ descriptions are taken from the raylib 6.0 header/cheatsheet.
 
 - `BlendMode`
 
-    Values: BLEND\_ALPHA, BLEND\_ADDITIVE, BLEND\_MULTIPLIED, BLEND\_ADD\_COLORS, BLEND\_SUBTRACT\_COLORS, BLEND\_ALPHA\_PREMULTIPLY, BLEND\_CUSTOM, BLEND\_CUSTOM\_SEPARATE.
+    Values: BLEND\_ALPHA, BLEND\_ADDITIVE, BLEND\_MULTIPLIED, BLEND\_ADD\_COLORS, BLEND\_SUBTRACT\_COLORS,
+    BLEND\_ALPHA\_PREMULTIPLY, BLEND\_CUSTOM, BLEND\_CUSTOM\_SEPARATE.
 
 - `Gesture`
 
-    Values: GESTURE\_NONE, GESTURE\_TAP, GESTURE\_DOUBLETAP, GESTURE\_HOLD, GESTURE\_DRAG, GESTURE\_SWIPE\_RIGHT, GESTURE\_SWIPE\_LEFT, GESTURE\_SWIPE\_UP, GESTURE\_SWIPE\_DOWN, GESTURE\_PINCH\_IN, GESTURE\_PINCH\_OUT.
+    Values: GESTURE\_NONE, GESTURE\_TAP, GESTURE\_DOUBLETAP, GESTURE\_HOLD, GESTURE\_DRAG, GESTURE\_SWIPE\_RIGHT,
+    GESTURE\_SWIPE\_LEFT, GESTURE\_SWIPE\_UP, GESTURE\_SWIPE\_DOWN, GESTURE\_PINCH\_IN, GESTURE\_PINCH\_OUT.
 
 - `CameraMode`
 
@@ -954,7 +1004,8 @@ Module: rcore - Window/graphics device, input handling, gestures, and camera sys
 
 - `GetDirectoryFileCountEx($basePath, $filter, $scanSubdirs)`
 
-    Get the file count in a directory with extension filtering and recursive directory scan. Use 'DIR' in the filter string to include directories in the result
+    Get the file count in a directory with extension filtering and recursive directory scan. Use 'DIR' in the filter string
+    to include directories in the result
 
 - `CompressData($data, $dataSize, $compDataSize)`
 
@@ -1974,7 +2025,8 @@ Module: rtext - Font loading and text drawing functions.
 
 - `LoadFontEx($fileName, $fontSize, $codepoints, $codepointCount)`
 
-    Load font from file with extended parameters, use NULL for codepoints and 0 for codepointCount to load the default character set, font size is provided in pixels height
+    Load font from file with extended parameters, use NULL for codepoints and 0 for codepointCount to load the default
+    character set, font size is provided in pixels height
 
 - `LoadFontFromImage($image, $key, $firstChar)`
 
@@ -2766,9 +2818,8 @@ Module: raudio - Audio loading and playing functions.
 
 ## `:math`
 
-Complete raymath 6.0 bindings. Vectors, matrices and quaternions are Perl hash
-references; constants `PI`, `EPSILON`, `DEG2RAD` and `RAD2DEG` are exported.
-Functions with pointer outputs (`Vector3OrthoNormalize`,
+Complete raymath 6.0 bindings. Vectors, matrices and quaternions are Perl hash references; constants `PI`, `EPSILON`,
+`DEG2RAD` and `RAD2DEG` are exported. Functions with pointer outputs (`Vector3OrthoNormalize`,
 `QuaternionToAxisAngle`, `MatrixDecompose`) use ergonomic Perl wrappers.
 
 - `PI`, `EPSILON`, `DEG2RAD`, `RAD2DEG`
@@ -2853,11 +2904,13 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
 - `Vector2Angle($v1, $v2)`
 
-    Calculate the signed angle from v1 to v2, relative to the origin (0, 0) NOTE: Coordinate system convention: positive X right, positive Y down positive angles appear clockwise, and negative angles appear counterclockwise
+    Calculate the signed angle from v1 to v2, relative to the origin (0, 0) NOTE: Coordinate system convention: positive X
+    right, positive Y down positive angles appear clockwise, and negative angles appear counterclockwise
 
 - `Vector2LineAngle($start, $end)`
 
-    Calculate angle defined by a two vectors line NOTE: Parameters need to be normalized Current implementation should be aligned with glm::angle
+    Calculate angle defined by a two vectors line NOTE: Parameters need to be normalized Current implementation should be
+    aligned with glm::angle
 
 - `Vector2Scale($v, $scale)`
 
@@ -2925,7 +2978,9 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
 - `Vector2Refract($v, $n, $r)`
 
-    Compute the direction of a refracted ray v: normalized direction of the incoming ray n: normalized normal vector of the interface of two optical media r: ratio of the refractive index of the medium from where the ray comes to the refractive index of the medium on the other side of the surface
+    Compute the direction of a refracted ray v: normalized direction of the incoming ray n: normalized normal vector of the
+    interface of two optical media r: ratio of the refractive index of the medium from where the ray comes to the
+    refractive index of the medium on the other side of the surface
 
 - `Vector3Zero()`
 
@@ -3013,7 +3068,8 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
 - `Vector3OrthoNormalize($v1, $v2)`
 
-    Orthonormalize provided vectors Makes vectors normalized and orthogonal to each other Gram-Schmidt function implementation
+    Orthonormalize provided vectors Makes vectors normalized and orthogonal to each other Gram-Schmidt function
+    implementation
 
 - `Vector3Transform($v, $mat)`
 
@@ -3037,7 +3093,8 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
 - `Vector3CubicHermite($v1, $tangent1, $v2, $tangent2, $amount)`
 
-    Calculate cubic hermite interpolation between two vectors and their tangents as described in the GLTF 2.0 specification: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#interpolation-cubic
+    Calculate cubic hermite interpolation between two vectors and their tangents as described in the GLTF 2.0
+    specification: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#interpolation-cubic
 
 - `Vector3Reflect($v, $normal)`
 
@@ -3053,11 +3110,13 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
 - `Vector3Barycenter($p, $a, $b, $c)`
 
-    Compute barycenter coordinates (u, v, w) for point p with respect to triangle (a, b, c) NOTE: Assumes P is on the plane of the triangle
+    Compute barycenter coordinates (u, v, w) for point p with respect to triangle (a, b, c) NOTE: Assumes P is on the plane
+    of the triangle
 
 - `Vector3Unproject($source, $projection, $view)`
 
-    Projects a Vector3 from screen space into object space NOTE: Self-contained function, no other raymath functions are called
+    Projects a Vector3 from screen space into object space NOTE: Self-contained function, no other raymath functions are
+    called
 
 - `Vector3ToFloatV($v)`
 
@@ -3081,11 +3140,14 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
 - `Vector3Refract($v, $n, $r)`
 
-    Compute the direction of a refracted ray v: normalized direction of the incoming ray n: normalized normal vector of the interface of two optical media r: ratio of the refractive index of the medium from where the ray comes to the refractive index of the medium on the other side of the surface
+    Compute the direction of a refracted ray v: normalized direction of the incoming ray n: normalized normal vector of the
+    interface of two optical media r: ratio of the refractive index of the medium from where the ray comes to the
+    refractive index of the medium on the other side of the surface
 
 - `Vector4Zero()`
 
-    \---------------------------------------------------------------------------------- Module Functions Definition - Vector4 math ---------------------------------------------------------------------------------- Get vector zero
+    \---------------------------------------------------------------------------------- Module Functions Definition -
+    Vector4 math ---------------------------------------------------------------------------------- Get vector zero
 
 - `Vector4One()`
 
@@ -3317,7 +3379,8 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
 - `QuaternionCubicHermiteSpline($q1, $outTangent1, $q2, $inTangent2, $t)`
 
-    Calculate quaternion cubic spline interpolation using Cubic Hermite Spline algorithm as described in the GLTF 2.0 specification: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#interpolation-cubic
+    Calculate quaternion cubic spline interpolation using Cubic Hermite Spline algorithm as described in the GLTF 2.0
+    specification: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#interpolation-cubic
 
 - `QuaternionFromVector3ToVector3($from, $to)`
 
@@ -3335,9 +3398,9 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
     Get rotation quaternion for an angle and axis NOTE: Angle must be provided in radians
 
-- `QuaternionToAxisAngle($q, $outAxis, $outAngle)`
+- `QuaternionToAxisAngle($q)`
 
-    Get the rotation angle and axis for a given quaternion
+    Get the rotation angle and axis for a given quaternion. Returns a hash reference with `axis` (Vector3 hash) and `angle` (scalar radians).
 
 - `QuaternionFromEuler($pitch, $yaw, $roll)`
 
@@ -3345,7 +3408,8 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
 - `QuaternionToEuler($q)`
 
-    Get the Euler angles equivalent to quaternion (roll, pitch, yaw) NOTE: Angles are returned in a Vector3 struct in radians
+    Get the Euler angles equivalent to quaternion (roll, pitch, yaw) NOTE: Angles are returned in a Vector3 struct in
+    radians
 
 - `QuaternionTransform($q, $mat)`
 
@@ -3357,16 +3421,17 @@ Functions with pointer outputs (`Vector3OrthoNormalize`,
 
 - `MatrixCompose($translation, $rotation, $scale)`
 
-    Compose a transformation matrix from rotational, translational and scaling components TODO: This function is not following raymath conventions defined in header: NOT self-contained
+    Compose a transformation matrix from rotational, translational and scaling components TODO: This function is not
+    following raymath conventions defined in header: NOT self-contained
 
-- `MatrixDecompose($mat, $translation, $rotation, $scale)`
+- `MatrixDecompose($mat)`
 
-    Decompose a transformation matrix into its rotational, translational and scaling components and remove shear TODO: This function is not following raymath conventions defined in header: NOT self-contained
+    Decompose a transformation matrix into its rotational, translational and scaling components and remove shear. Returns a hash reference with `translation` (Vector3 hash), `rotation` (Quaternion hash), and `scale` (Vector3 hash). TODO: This function is not following raymath conventions defined in header: NOT self-contained
 
 ## `:rcamera`
 
-rcamera 6.0 helpers from `rcamera.h`. Functions taking a `Camera *` accept a
-Perl `Camera3D` hash reference and copy changes back into it.
+rcamera 6.0 helpers from `rcamera.h`. Functions taking a `Camera *` accept a Perl `Camera3D` hash reference and copy
+changes back into it.
 
 - `GetCameraForward($camera)`, `GetCameraUp($camera)`, `GetCameraRight($camera)`
 
@@ -3407,6 +3472,27 @@ Perl `Camera3D` hash reference and copy changes back into it.
 ## `:rlgl`
 
 Low-level rlgl bindings and constants from raylib 6.0 `rlgl.h`.
+
+## `:gui`
+
+All 58 `Gui*` functions plus the enums, style properties, icon names, and version constants from the exact `raygui.h`
+that shipped with raylib 6.0 (`raygui v5.0-dev`). raygui is header-only and is not exported by `raylib.dll`, so this
+distribution bundles a small companion library built from that header and loads it alongside raylib.
+
+Scalar out-parameters can be passed as a scalar reference (matching C's `&value`) or as an ordinary scalar variable.
+Text buffers and color/vector/rectangle out-parameters are updated in place. C `char **` inputs are Perl array
+references. Text that would use raylib's variadic `TextFormat()` can be built with Perl `sprintf` instead.
+
+```perl
+use v5.40;
+use Raylib qw[:all];
+
+my $value = 1.0;
+GuiSliderBar( { x => 42, y => 125, width => 64, height => 16 }, 'value: ', '', \$value, 0.0, 1.0 );
+
+my $text = 'edit me';
+GuiTextBox( { x => 10, y => 10, width => 200, height => 30 }, $text, 64, 0 );
+```
 
 # SEE ALSO
 

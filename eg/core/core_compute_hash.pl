@@ -5,62 +5,74 @@ use Raylib qw[:all];
 
 # Based on raylib [core] example - compute hash
 # https://github.com/raysan5/raylib/blob/master/examples/core/core_compute_hash.c
-# NOTE: original uses raygui; this port uses plain raylib drawing.
 my $screenWidth  = 800;
 my $screenHeight = 450;
 InitWindow( $screenWidth, $screenHeight, 'raylib [core] example - compute hash' );
-my $textInput       = 'The quick brown fox jumps over the lazy dog.';
-my $textBoxEditMode = 0;
-my $hashCRC32       = 0;
+my $textInput        = 'The quick brown fox jumps over the lazy dog.';
+my $textBoxEditMode  = 0;
+my $btnComputeHashes = 0;
+my $hashCRC32        = 0;
+my $hashCRCText      = '00000000';
 my ( $hashMD5, $hashSHA1, $hashSHA256, $base64Text ) = ( '', '', '', '' );
 
-sub hex_text_from_uint_ptr {
-    my ( $ptr, $count ) = @_;
+sub hex_text_from_uint_ptr ( $ptr, $count ) {
     return '00000000' unless $ptr && $count > 0;
     my $arr = Affix::cast( $ptr, Affix::Array( [ Affix::UInt(), $count ] ) );
     return join '', map { sprintf '%08X', $_ } @$arr[ 0 .. $count - 1 ];
 }
 SetTargetFPS(60);
 until ( WindowShouldClose() ) {
-    my $mouse = GetMousePosition();
-    my $box   = { x => 40, y => 64, width => 720, height => 32 };
-    if ( IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ) { $textBoxEditMode = CheckCollisionPointRec( $mouse, $box ) ? 1 : 0; }
-    if ($textBoxEditMode) {
-        my $k = GetCharPressed();
-        while ( $k > 0 ) { $textInput .= chr($k) if $k >= 32 && $k <= 126 && length($textInput) < 95; $k = GetCharPressed(); }
-        chop $textInput if IsKeyPressed(KEY_BACKSPACE) && length($textInput);
-    }
-    my $btn     = { x => 40, y => 104, width => 720, height => 32 };
-    my $compute = CheckCollisionPointRec( $mouse, $btn ) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
-    if ($compute) {
+    if ($btnComputeHashes) {
         my $len     = length($textInput);
         my $outSize = Affix::malloc( Affix::sizeof( Affix::Int() ) );
         my $outC    = Affix::cast( $outSize, Affix::Int() );
-        $outC       = 0;
-        $hashCRC32  = ComputeCRC32( $textInput, $len );
-        $hashMD5    = hex_text_from_uint_ptr( ComputeMD5( $textInput, $len ),    4 );
-        $hashSHA1   = hex_text_from_uint_ptr( ComputeSHA1( $textInput, $len ),   5 );
-        $hashSHA256 = hex_text_from_uint_ptr( ComputeSHA256( $textInput, $len ), 8 );
+        $outC        = 0;
+        $hashCRC32   = ComputeCRC32( $textInput, $len );
+        $hashCRCText = sprintf '%08X', $hashCRC32;
+        $hashMD5     = hex_text_from_uint_ptr( ComputeMD5( $textInput, $len ),    4 );
+        $hashSHA1    = hex_text_from_uint_ptr( ComputeSHA1( $textInput, $len ),   5 );
+        $hashSHA256  = hex_text_from_uint_ptr( ComputeSHA256( $textInput, $len ), 8 );
         my $b64 = EncodeDataBase64( $textInput, $len, $outSize );
         $base64Text = $b64 // '';
     }
+    #
     BeginDrawing();
     ClearBackground( RAYWHITE() );
-    DrawText( 'INPUT DATA (TEXT):', 40, 26, 20, DARKGRAY() );
-    DrawRectangleRec( $box, LIGHTGRAY() );
-    DrawRectangleLinesEx( $box, 1, $textBoxEditMode ? RED() : GRAY() );
-    DrawText( $textInput, 48, 72, 20, MAROON() );
-    DrawRectangleRec( $btn, CheckCollisionPointRec( $mouse, $btn ) ? SKYBLUE() : LIGHTGRAY() );
-    DrawRectangleLinesEx( $btn, 1, GRAY() );
-    DrawText( 'COMPUTE INPUT DATA HASHES',                    260, 110, 20, DARKGRAY() );
-    DrawText( 'INPUT DATA HASH VALUES:',                      40,  160, 20, DARKGRAY() );
-    DrawText( sprintf( 'CRC32 [32 bit]:  %08X', $hashCRC32 ), 40,  200, 20, DARKGRAY() );
-    DrawText( "MD5 [128 bit]:   $hashMD5",                    40,  236, 20, DARKGRAY() );
-    DrawText( "SHA1 [160 bit]:  $hashSHA1",                   40,  272, 20, DARKGRAY() );
-    DrawText( "SHA256 [256 bit]:",                            40,  308, 20, DARKGRAY() );
-    DrawText( $hashSHA256,                                    40,  332, 20, DARKGRAY() );
-    DrawText( 'BASE64 ENCODING:',                             40,  380, 20, DARKGRAY() );
-    DrawText( substr( $base64Text, 0, 90 ),                   40,  404, 20, DARKGRAY() );
+    #
+    GuiSetStyle( DEFAULT(), TEXT_SIZE(),    20 );
+    GuiSetStyle( DEFAULT(), TEXT_SPACING(), 2 );
+    GuiLabel( { x => 40, y => 26, width => 720, height => 32 }, 'INPUT DATA (TEXT):' );
+    GuiSetStyle( DEFAULT(), TEXT_SPACING(), 1 );
+    GuiSetStyle( DEFAULT(), TEXT_SIZE(),    10 );
+    #
+    if ( GuiTextBox( { x => 40, y => 64, width => 720, height => 32 }, $textInput, 95, $textBoxEditMode ) ) {
+        $textBoxEditMode = !$textBoxEditMode;
+    }
+    $btnComputeHashes = GuiButton( { x => 40, y => 64 + 40, width => 720, height => 32 }, 'COMPUTE INPUT DATA HASHES' );
+    #
+    GuiSetStyle( DEFAULT(), TEXT_SIZE(),    20 );
+    GuiSetStyle( DEFAULT(), TEXT_SPACING(), 2 );
+    GuiLabel( { x => 40, y => 160, width => 720, height => 32 }, 'INPUT DATA HASH VALUES:' );
+    GuiSetStyle( DEFAULT(), TEXT_SPACING(), 1 );
+    GuiSetStyle( DEFAULT(), TEXT_SIZE(),    10 );
+    #
+    GuiSetStyle( TEXTBOX(), TEXT_READONLY(), 1 );
+    GuiLabel( { x => 40, y => 200, width => 120, height => 32 }, 'CRC32 [32 bit]:' );
+    GuiTextBox( { x => 40 + 120, y => 200, width => 720 - 120, height => 32 }, $hashCRCText, 120, 0 );
+    GuiLabel( { x => 40, y => 200 + 36, width => 120, height => 32 }, 'MD5 [128 bit]:' );
+    GuiTextBox( { x => 40 + 120, y => 200 + 36, width => 720 - 120, height => 32 }, $hashMD5, 120, 0 );
+    GuiLabel( { x => 40, y => 200 + 36 * 2, width => 120, height => 32 }, 'SHA1 [160 bit]:' );
+    GuiTextBox( { x => 40 + 120, y => 200 + 36 * 2, width => 720 - 120, height => 32 }, $hashSHA1, 120, 0 );
+    GuiLabel( { x => 40, y => 200 + 36 * 3, width => 120, height => 32 }, 'SHA256 [256 bit]:' );
+    GuiTextBox( { x => 40 + 120, y => 200 + 36 * 3, width => 720 - 120, height => 32 }, $hashSHA256, 120, 0 );
+    #
+    GuiSetState( STATE_FOCUSED() );
+    GuiLabel( { x => 40, y => 200 + 36 * 5 - 30, width => 320, height => 32 }, 'BONUS - BAS64 ENCODED STRING:' );
+    GuiSetState( STATE_NORMAL() );
+    GuiLabel( { x => 40, y => 200 + 36 * 5, width => 120, height => 32 }, 'BASE64 ENCODING:' );
+    GuiTextBox( { x => 40 + 120, y => 200 + 36 * 5, width => 720 - 120, height => 32 }, $base64Text, 120, 0 );
+    GuiSetStyle( TEXTBOX(), TEXT_READONLY(), 0 );
+    #
     EndDrawing();
 }
 CloseWindow();

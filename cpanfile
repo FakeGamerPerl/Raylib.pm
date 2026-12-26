@@ -1,7 +1,8 @@
-requires 'Affix',       'v1.2.7';
-requires 'Alien::SDL3', 'v3.4.22';
+requires 'Affix',          'v1.4.3';
+requires 'Alien::Raylib6', 'v0.0.1';
 requires 'Carp';
 requires 'Data::Dump';
+requires 'File::ShareDir';
 requires 'perl', 'v5.40.0';
 recommends 'Acme::Parataxis';
 on configure => sub {
@@ -13,6 +14,7 @@ on configure => sub {
     requires 'ExtUtils::InstallPaths', '0.002';
     requires 'File::Basename';
     requires 'File::Path';
+    requires 'File::ShareDir';
     requires 'File::Spec::Functions';
     requires 'Getopt::Long', '2.36';
     requires 'JSON::PP',     '2';
@@ -20,8 +22,8 @@ on configure => sub {
     requires 'Path::Tiny', '0.144';
 };
 on build => sub {
-    requires 'Affix',       'v1.2.7';
-    requires 'Alien::SDL3', 'v3.4.22';
+    requires 'Affix',          'v1.4.3';
+    requires 'Alien::Raylib6', 'v0.0.1';
 };
 on test => sub {
     requires 'IPC::Cmd';

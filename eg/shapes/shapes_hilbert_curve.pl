@@ -4,7 +4,7 @@ use Raylib qw[:all];
 
 # Based on raylib [shapes] example - hilbert curve
 # https://github.com/raysan5/raylib/blob/master/examples/shapes/shapes_hilbert_curve.c
-# Adapted: raygui controls replaced with keyboard controls.
+# GUI controls use the upstream raygui widgets.
 sub compute_hilbert_step {
     my ( $order, $index ) = @_;
     my @base = ( { x => 0, y => 0 }, { x => 0, y => 1 }, { x => 1, y => 1 }, { x => 1, y => 0 } );
@@ -48,13 +48,6 @@ my $prevSize  = int($size);
 SetTargetFPS(60);
 
 until ( WindowShouldClose() ) {
-    $order++ if IsKeyPressed(KEY_RIGHT) && $order < 8;
-    $order-- if IsKeyPressed(KEY_LEFT)  && $order > 2;
-    $thick += 0.5 if IsKeyDown(KEY_UP)   && $thick < 10;
-    $thick -= 0.5 if IsKeyDown(KEY_DOWN) && $thick > 1;
-    $size  += 10  if IsKeyDown(KEY_W);
-    $size  -= 10  if IsKeyDown(KEY_S) && $size > 10;
-    $animate = !$animate if IsKeyPressed(KEY_A);
     if ( $prevOrder != $order || $prevSize != int($size) ) {
         $path      = load_hilbert_path( $order, $size );
         $counter   = $animate ? 0 : scalar(@$path);
@@ -69,10 +62,10 @@ until ( WindowShouldClose() ) {
         DrawLineEx( $path->[$i], $path->[ $i - 1 ], $thick, ColorFromHSV( ( $i / @$path ) * 360.0, 1.0, 1.0 ) );
     }
     $counter++ if $animate && $counter < scalar(@$path);
-    DrawText( sprintf( "Order: %d (LEFT/RIGHT)",    $order ),                  450, 50,  20, DARKGRAY() );
-    DrawText( sprintf( "Thickness: %.1f (UP/DOWN)", $thick ),                  450, 80,  20, DARKGRAY() );
-    DrawText( sprintf( "Size: %.0f (W/S)",          $size ),                   450, 110, 20, DARKGRAY() );
-    DrawText( sprintf( "Animate: %s (A)",           $animate ? 'ON' : 'OFF' ), 450, 140, 20, DARKGRAY() );
+    GuiCheckBox( { x => 450, y => 50, width => 20, height => 20 }, 'ANIMATE GENERATION ON CHANGE', $animate );
+    GuiSpinner( { x => 585, y => 100, width => 180, height => 30 }, 'HILBERT CURVE ORDER:  ', $order, 2, 8, 0 );
+    GuiSlider( { x => 524, y => 150, width => 240, height => 24 }, 'THICKNESS:  ', undef, $thick, 1.0, 10.0 );
+    GuiSlider( { x => 524, y => 190, width => 240, height => 24 }, 'TOTAL SIZE: ', undef, $size, 10.0, $screenHeight * 1.5 );
     EndDrawing();
 }
 CloseWindow();

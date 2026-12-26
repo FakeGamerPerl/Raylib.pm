@@ -8,8 +8,7 @@ use constant CLOCK_ANALOG  => 0;
 use constant CLOCK_DIGITAL => 1;
 sub deg2rad { $_[0] * 3.14159265358979323846 / 180.0 }
 
-sub update_clock {
-    my ($clock) = @_;
+sub update_clock ($clock) {
     my ( $sec, $min, $hour ) = localtime();
     $clock->{second}{value} = $sec;
     $clock->{minute}{value} = $min;
@@ -24,8 +23,7 @@ sub update_clock {
     $clock->{second}{angle} -= 90;
 }
 
-sub draw_display_segment {
-    my ( $center, $length, $thick, $vertical, $color ) = @_;
+sub draw_display_segment ( $center, $length, $thick, $vertical, $color ) {
     my @pts;
     if ( !$vertical ) {
         @pts = (
@@ -55,8 +53,7 @@ sub draw_display_segment {
     DrawTriangle( $pts[4], $pts[3], $pts[5], $color );
 }
 
-sub draw_7s_display {
-    my ( $position, $segments, $colorOn, $colorOff ) = @_;
+sub draw_7s_display ( $position, $segments, $colorOn, $colorOff ) {
     my $segmentLen    = 60;
     my $segmentThick  = 20;
     my $offsetYAdjust = $segmentThick * 0.3;
@@ -121,14 +118,12 @@ my %DIGITS = (
     9 => 0b01101111
 );
 
-sub draw_display_value {
-    my ( $position, $value, $colorOn, $colorOff ) = @_;
+sub draw_display_value ( $position, $value, $colorOn, $colorOff ) {
     my $seg = $DIGITS{$value};
     draw_7s_display( $position, $seg, $colorOn, $colorOff ) if defined $seg;
 }
 
-sub draw_clock_analog {
-    my ( $clock, $position ) = @_;
+sub draw_clock_analog ( $clock, $position ) {
     DrawCircleV( $position, $clock->{second}{length} + 40.0, LIGHTGRAY() );
     DrawCircleV( $position, 12.0,                            GRAY() );
     for my $i ( 0 .. 59 ) {
@@ -142,7 +137,7 @@ sub draw_clock_analog {
             DARKGRAY()
         );
     }
-    for my $hand (qw(second minute hour)) {
+    for my $hand (qw[second minute hour]) {
         my $h = $clock->{$hand};
         DrawRectanglePro(
             { x => $position->{x}, y => $position->{y}, width => $h->{length} + 0.0, height => $h->{thickness} + 0.0 },
@@ -152,8 +147,7 @@ sub draw_clock_analog {
     }
 }
 
-sub draw_clock_digital {
-    my ( $clock, $position ) = @_;
+sub draw_clock_digital ( $clock, $position ) {
     my $off = Fade( LIGHTGRAY(), 0.3 );
     draw_display_value( { x => $position->{x}, y => $position->{y} }, int( $clock->{hour}{value} / 10 ), RED(), $off );
     draw_display_value( { x => $position->{x} + 120, y => $position->{y} }, int( $clock->{hour}{value} % 10 ), RED(), $off );

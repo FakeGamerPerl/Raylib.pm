@@ -1,14 +1,16 @@
 {
    "X_No_Archive" : "Yes",
-   "abstract" : "Perl Wrapper for Raylib 6.x",
+   "abstract" : "Perl wrapper for raylib 6.x via Affix",
    "author" : [
       "Sanko Robinson"
    ],
-   "description" : "FFI Wrapper of Raylib 6",
+   "description" : "Complete FFI wrapper for raylib 6.0, including rlgl, raymath, rcamera and raygui",
    "dynamic_config" : 0,
    "generated_by" : "App::mii v1.0.0",
    "keywords" : [
       "ffi",
+      "raylib",
+      "raygui",
       "library",
       "wrapper",
       "sdl3",
@@ -45,27 +47,18 @@
    "prereqs" : {
       "build" : {
          "requires" : {
-            "Affix" : "v1.2.7",
-            "Alien::SDL3" : "v3.4.22"
+            "Affix" : "v1.4.3",
+            "Alien::Raylib6" : "v0.0.1"
          }
       },
-      "configure" : {
-         "requires" : {
-            "CPAN::Meta" : "0",
-            "CPAN::Requirements::Dynamic" : "0",
-            "Config" : "0",
-            "ExtUtils::Helpers" : "0.028",
-            "ExtUtils::Install" : "0",
-            "ExtUtils::InstallPaths" : "0.002",
-            "File::Basename" : "0",
-            "File::Path" : "0",
-            "File::Spec::Functions" : "0",
-            "Getopt::Long" : "2.36",
-            "JSON::PP" : "2",
-            "Module::Build::Tiny" : "0",
-            "Path::Tiny" : "0.144"
-         }
-      },
+      "configure": {
+      "requires": {
+        "Dist::Build": "0.028",
+        "Dist::Build::Xeno": "0",
+        "Xeno": "0",
+        "perl": "v5.40"
+      }
+    },
       "develop" : {
          "recommends" : {
             "App::mii" : "v1.0.0",
@@ -95,8 +88,9 @@
             "Acme::Parataxis" : "0"
          },
          "requires" : {
-            "Affix" : "v1.2.7",
-            "Alien::SDL3" : "v3.4.22",
+            "Affix" : "v1.4.3",
+             "Affix": "0",
+        "Xeno": "0",
             "Carp" : "0",
             "Data::Dump" : "0",
             "perl" : "v5.40.0"
@@ -147,5 +141,9 @@
       "eg/dev.pl"
    ],
    "x_serialization_backend" : "JSON::PP version 4.16",
-   "x_static_install" : 0
+   "x_static_install" : 0,"x_plugins": ["GitHubActions"],
+  "x_xeno": {
+    "schema_version": 1,
+    "requires": ["raylib[+shared]"]
+  }
 }

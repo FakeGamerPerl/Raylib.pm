@@ -19,9 +19,6 @@ my $outline       = 1;
 SetTargetFPS(60);
 
 until ( WindowShouldClose() ) {
-    $segments += 1 if IsKeyPressed(KEY_RIGHT) && $segments < 60;
-    $segments -= 1 if IsKeyPressed(KEY_LEFT)  && $segments > 6;
-    $outline = !$outline if IsKeyPressed(KEY_O);
     my $pointCount = int($segments);
     my $angleStep  = ( 360.0 / $pointCount ) * DEG2RAD;
     my @points;
@@ -46,8 +43,11 @@ until ( WindowShouldClose() ) {
     }
     DrawLine( 580, 0, 580, GetScreenHeight(), { r => 218, g => 218, b => 218, a => 255 } );
     DrawRectangle( 580, 0, GetScreenWidth(), GetScreenHeight(), { r => 232, g => 232, b => 232, a => 255 } );
-    DrawText( sprintf( 'Segments: %d (LEFT/RIGHT)', $pointCount ),             590, 40, 20, DARKGRAY() );
-    DrawText( sprintf( 'Outline: %s (O)',           $outline ? 'ON' : 'OFF' ), 590, 70, 20, DARKGRAY() );
+    GuiSliderBar(
+        { x => 640, y => 40, width => 120, height => 20 },
+        'Segments', sprintf( '%.0f', $segments ), $segments, 6.0, 60.0
+    );
+    GuiCheckBox( { x => 640, y => 70, width => 20, height => 20 }, 'Outline', $outline );
     DrawFPS( 10, 10 );
     EndDrawing();
 }

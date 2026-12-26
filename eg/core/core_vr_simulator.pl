@@ -67,11 +67,6 @@ _set_shader_floats( $distortion, 'scaleIn',           $config->{scaleIn},       
 _set_shader_floats( $distortion, 'deviceWarpParam',   $device->{lensDistortionValues}, SHADER_UNIFORM_VEC4() );
 _set_shader_floats( $distortion, 'chromaAbParam',     $device->{chromaAbCorrection},   SHADER_UNIFORM_VEC4() );
 
-# Debug: show config values once to diagnose black/white output
-for my $k (qw(leftLensCenter rightLensCenter leftScreenCenter rightScreenCenter scale scaleIn)) {
-    my @v = _shader_floats( $config->{$k}, SHADER_UNIFORM_VEC2() );
-    printf STDERR "VR cfg %-18s = [%.6f, %.6f]\n", $k, @v;
-}
 my $target    = LoadRenderTexture( $device->{hResolution}, $device->{vResolution} );
 my $sourceRec = { x => 0, y => 0, width => $target->{texture}{width}, height => -$target->{texture}{height} };
 my $destRec   = { x => 0, y => 0, width => GetScreenWidth(), height => GetScreenHeight() };

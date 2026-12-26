@@ -2,7 +2,7 @@ package Raylib v0.0.1 {
     use v5.40;
     use base 'Exporter';
     use Affix qw[:all];
-    use Alien::Raylib6;
+    use Xeno   qw[receipt activate_env];
     use Carp   qw[croak confess];
     use Config qw[%Config];
 
@@ -66,12 +66,13 @@ raylib module groups.
 
 =cut
 
-    my $alien = Alien::Raylib6->new;
-    my $info  = $alien->package_info;
-    croak 'Could not find raylib' unless $info;
-    my $lib = $info->libpath;
-    croak 'raylib has no loadable library' unless defined $lib && length $lib;
-    $ENV{PATH} = join( $Config{path_sep}, ( @{ $info->bindirs // [] } ), $ENV{PATH} // '' );
+    my $r = receipt( 'raylib[+shared]', abi => Xeno->perl_abi );
+    activate_env($r);
+    #
+    my $dll = $r->primary_shared_lib // ( grep {/\.(?:so(?:\.\d+)*|dylib|dll)\z/i} $r->ffi_libs )[0]
+        // die "Could not locate raylib dynamic library in " . ( $r->prefix // 'store' ) . "\n";
+    my $lib = load_library($dll) // die "Failed to load native Raylib library from '$dll'\n";
+
     our ( %EXPORT_TAGS, @EXPORT_OK );
 
     sub import ( $pkg, @wants ) {
@@ -94,9 +95,15 @@ raylib module groups.
     # entries alias the last result. Copy the aggregate shell, but leave any
     # pointer objects (Image.data, Wave.data, ...) alone: those must stay
     # backed by their original C memory.
-    sub _plain_copy ($value) {
-        return { map { $_ => _plain_copy( $value->{$_} ) } keys %$value } if ref($value) eq 'HASH';
-        return [ map { _plain_copy($_) } @$value ]                        if ref($value) eq 'ARRAY';
+    sub _plain_copy ( $value, $root = 1 ) {
+        # Nested pointer-backed aggregates from Affix are live views onto C
+        # memory (Model.meshes, Model.materials, Font.glyphs, ...). Their magic
+        # is what lets push_struct() recover the original address. Copying the
+        # aggregate shell would turn them into plain Perl hashes and cause the
+        # C side to receive a copy instead of the original pointer.
+        return $value if !$root && Affix::is_pin($value);
+        return { map { $_ => _plain_copy( $value->{$_}, 0 ) } keys %$value } if ref($value) eq 'HASH';
+        return [ map { _plain_copy( $_, 0 ) } @$value ]                       if ref($value) eq 'ARRAY';
         return $value;
     }
 
@@ -924,7 +931,7 @@ Values: NPATCH_NINE_PATCH, NPATCH_THREE_PATCH_VERTICAL, NPATCH_THREE_PATCH_HORIZ
         _typedef_and_export Transform     => Struct [ translation => Vector3(),   rotation => Quaternion(), scale => Vector3() ];
         _typedef_and_export ModelAnimPose => Pointer [ Transform() ];
         _typedef_and_export BoneInfo      => Struct [ name => Array [ Char, 32 ], parent => Int ];
-        _typedef_and_export ModelSkeleton => Struct [ boneCount => Int, bones => Pointer [ BoneInfo() ], bindPose => Int ];
+        _typedef_and_export ModelSkeleton => Struct [ boneCount => Int, bones => Pointer [ BoneInfo() ], bindPose => ModelAnimPose() ];
         _typedef_and_export Model => Struct [
             transform     => Matrix(),
             meshCount     => Int,
@@ -933,7 +940,7 @@ Values: NPATCH_NINE_PATCH, NPATCH_THREE_PATCH_VERTICAL, NPATCH_THREE_PATCH_HORIZ
             materials     => Pointer [ Material() ],
             meshMaterial  => Pointer [Int],
             skeleton      => ModelSkeleton(),
-            currentPose   => Int,
+            currentPose   => ModelAnimPose(),
             boneMatrices  => Pointer [ Matrix() ]
         ];
         _typedef_and_export ModelAnimation =>
