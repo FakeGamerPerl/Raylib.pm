@@ -5,8 +5,8 @@ use File::Temp qw[tempdir];
 
 # Acme::Parataxis is optional: it lets the asset preloader run as a cooperative fiber. Without it, the same work
 # happens synchronously.
-my $have_fibers = eval { require Acme::Parataxis; 1 };
-Acme::Parataxis->import(qw[:all]) if $have_fibers;
+my $have_fibers = eval { require Parataxis; 1 };
+Parataxis->import(qw[:all]) if $have_fibers;
 #
 my $dir = tempdir( CLEANUP => 1 );
 for my $name (qw[level.map player.png theme.ogg]) {

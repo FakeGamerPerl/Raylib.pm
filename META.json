@@ -85,7 +85,7 @@
       },
       "runtime" : {
          "recommends" : {
-            "Acme::Parataxis" : "0"
+            "Parataxis" : "0"
          },
          "requires" : {
             "Affix" : "0",

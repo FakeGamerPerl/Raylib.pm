@@ -3,7 +3,7 @@ requires 'Carp';
 requires 'Data::Dump';
 requires 'Xeno';
 requires 'perl', 'v5.40.0';
-recommends 'Acme::Parataxis';
+recommends 'Parataxis';
 on configure => sub {
     requires 'Dist::Build', '0.028';
     requires 'Dist::Build::Xeno';
