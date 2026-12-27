@@ -3479,3 +3479,19 @@ Low-level rlgl bindings and constants from raylib 6.0 `rlgl.h`.
 # SEE ALSO
 
 [Affix](https://metacpan.org/pod/Affix), [SDL3](https://metacpan.org/pod/SDL3), [https://www.raylib.com/](https://www.raylib.com/)
+
+# LICENSE
+
+This software is Copyright (c) 2026-2027 by Sanko Robinson.
+
+This is free software, licensed under:
+
+```
+The Artistic License 2.0 (GPL Compatible)
+```
+
+See the `LICENSE` file for full text.
+
+# AUTHOR
+
+Sanko Robinson - https://github.com/sanko/
