@@ -5751,6 +5751,25 @@ Low-level rlgl bindings and constants from raylib 6.0 C<rlgl.h>.
 
 L<Affix>, L<SDL3>, L<https://www.raylib.com/>
 
+=head1 LICENSE
+
+This software is Copyright (c) 2026-2027 by Sanko Robinson.
+
+This is free software, licensed under:
+
+  The Artistic License 2.0 (GPL Compatible)
+
+See the F<LICENSE> file for full text.
+
+=head1 AUTHOR
+
+Sanko Robinson - https://github.com/sanko/
+
+=begin stopwords
+
+
+=end stopwords
+
 =cut
 
     # TODO:
